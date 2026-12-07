@@ -1,0 +1,58 @@
+# config/datasets.yaml
+
+subset_defaults:
+  bbox_margin_deg: 0.3
+  coordinates_selection_method: "inside"   # Usa "nearest" solo si pones bbox_margin_deg: 0.0
+  netcdf_compression_level: 1
+  disable_progress_bar: true
+  force_download: true
+
+datasets:
+  current:
+    description: "Corrientes oceánicas GLORYS12V1 (diario, 1/12°)"
+    segments:
+      - name: "glorys_my"
+        dataset_id: "cmems_mod_glo_phy_my_0.083deg_P1D-m"
+        dataset_version: "202311"
+        variables: ["vo", "uo"]
+        start_limit: "1993-01-01T00:00:00"
+        end_limit: "2025-01-01T00:00:00"
+        extra_params:
+          minimum_depth: 0.49402499198913574
+          maximum_depth: 1.0  # Capa superficial; sube este valor solo si necesitas más niveles
+
+  sea_level:
+    description: "Nivel del mar satelital DUACS L4 (diario, 0.125°)"
+    segments:
+      - name: "duacs_my"
+        dataset_id: "cmems_obs-sl_glo_phy-ssh_my_allsat-l4-duacs-0.125deg_P1D"
+        dataset_version: "202411"
+        variables: ["sla"]
+        start_limit: "1993-01-01T00:00:00"
+        end_limit: "2025-01-01T00:00:00"
+
+  wave:
+    description: "Oleaje global WAVERYS (3-horario, 0.2°)"
+    segments:
+      - name: "waverys_my"
+        dataset_id: "cmems_mod_glo_wav_my_0.2deg_PT3H-i"
+        dataset_version: "202411"
+        variables: ["VMDR", "VTPK", "VHM0"]
+        start_limit: "1980-01-01T00:00:00"
+        end_limit: "2025-01-01T00:00:00"
+
+  wind:
+    description: "Viento superficial L4 CMEMS (horario, 0.25° -> 0.125°)"
+    segments:
+      - name: "wind_025"
+        dataset_id: "cmems_obs-wind_glo_phy_my_l4_0.25deg_PT1H"
+        dataset_version: "202406"
+        variables: ["eastward_wind", "northward_wind"]
+        start_limit: "1995-01-01T00:00:00"
+        end_limit: "2007-07-10T23:00:00"
+      - name: "wind_0125"
+        dataset_id: "cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H"
+        dataset_version: "202211"
+        variables: ["eastward_wind", "northward_wind"]
+        start_limit: "2007-07-11T00:00:00"
+        end_limit: "2025-01-01T00:00:00"# IDs de productos CMEMS, variables y resoluciones

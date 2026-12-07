@@ -1,0 +1,23 @@
+name: climareport
+channels:
+  - default
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - xarray
+  - netcdf4
+  - scipy
+  - matplotlib
+  - seaborn
+  - cartopy
+  - openpyxl
+  - pyyaml
+  - python-dotenv
+  - geopy
+  - pytest
+  - ipykernel
+  - pip
+  - pip:
+      - copernicusmarine
+      - windrose

@@ -1,0 +1,15 @@
+# Python y cachés
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Credenciales
+.env
+
+# Datos pesados y salidas generadas
+data/raw/
+data/static/
+outputs/
+*.nc

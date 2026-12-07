@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{hyperref}
+
+\graphicspath{{../}}
+
+\title{\textbf{Caracterización Climatológica Marina y Atmosférica}\\
+\large Sitio de estudio: \VAR{summary.metadata.site_name | tex}}
+\author{Reporte automatizado con \texttt{climareport} (datos CMEMS)}
+\date{Periodo analizado: \VAR{summary.metadata.requested_start} a \VAR{summary.metadata.requested_end}}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Ubicación y fuentes de información}
+El presente estudio caracteriza el régimen medio y extremal de viento, oleaje, corrientes superficiales y nivel del mar en el punto de referencia \textbf{\VAR{summary.metadata.site_name | tex}}, localizado en la coordenada (\VAR{summary.metadata.target_lat | fmt(4)}$^\circ$ N, \VAR{summary.metadata.target_lon | fmt(4)}$^\circ$ E), utilizando series históricas de Copernicus Marine Service (CMEMS).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.mapa_ubicacion}}
+    \caption{Ubicación del punto de referencia y nodos oceánicos válidos extraídos de cada base de datos CMEMS.}
+    \label{fig:mapa_ubicacion}
+\end{figure}
+
+\input{\VAR{tables.nodos_extraccion}}
+
+\clearpage
+\section{Régimen de viento}
+La velocidad media del viento es de \VAR{summary.distributions.wind.mean | fmt(2)}~m/s (desviación estándar de \VAR{summary.distributions.wind.std | fmt(2)}~m/s), con una mediana de \VAR{summary.distributions.wind.percentiles['50.0'] | fmt(2)}~m/s y un percentil 99\% de \VAR{summary.distributions.wind.percentiles['99.0'] | fmt(2)}~m/s. La dirección predominante proviene del sector \textbf{\VAR{summary.directional.wind.dominant_sector_name | tex}} (\VAR{summary.directional.wind.dominant_sector_deg | fmt(1)}$^\circ$), concentrando el \VAR{summary.directional.wind.dominant_sector_pct | fmt(2)}\% de las observaciones. El mejor ajuste probabilístico corresponde a la distribución \textbf{\VAR{summary.distributions.wind.best_fit.name | tex}} ($R^2 = \VAR{summary.distributions.wind.best_fit.r2_pct | fmt(2)}\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.viento_serie}}
+    \caption{Serie temporal de velocidad y dirección del viento.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_rosas}}
+    \caption{Rosas de viento anual y estacionales.}
+\end{figure}
+
+\input{\VAR{tables.viento_direccional}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_dist}}
+    \caption{Histograma, función de probabilidad acumulada y ajuste teórico de la velocidad del viento.}
+\end{figure}
+
+En el régimen extremal POT-GPD (umbral $u = \VAR{summary.extremes_pot_gpd.wind.threshold | fmt(2)}$~m/s, \VAR{summary.extremes_pot_gpd.wind.n_events} eventos independientes), se estima una velocidad de \VAR{summary.extremes_pot_gpd.wind.return_levels['50'].value | fmt(2)}~m/s para un periodo de retorno de 50 años y de \VAR{summary.extremes_pot_gpd.wind.return_levels['100'].value | fmt(2)}~m/s para 100 años.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.viento_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para el viento.}
+\end{figure}
+
+\clearpage
+\section{Régimen de oleaje}
+La altura de ola significante ($H_s$) presenta un valor medio de \VAR{summary.distributions.wave.mean | fmt(2)}~m (mediana de \VAR{summary.distributions.wave.percentiles['50.0'] | fmt(2)}~m y percentil 99\% de \VAR{summary.distributions.wave.percentiles['99.0'] | fmt(2)}~m). El oleaje incide predominantemente desde el sector \textbf{\VAR{summary.directional.wave.dominant_sector_name | tex}} (\VAR{summary.directional.wave.dominant_sector_deg | fmt(1)}$^\circ$, \VAR{summary.directional.wave.dominant_sector_pct | fmt(2)}\%). En la distribución conjunta $H_s$--$T_p$, el estado de mar modal se ubica en $H_s \approx \VAR{summary.wave_joint_hs_tp.mode_hs_m | fmt(2)}$~m y $T_p \approx \VAR{summary.wave_joint_hs_tp.mode_tp_s | fmt(1)}$~s (\VAR{summary.wave_joint_hs_tp.mode_pct | fmt(2)}\%). La distribución con mejor ajuste es \textbf{\VAR{summary.distributions.wave.best_fit.name | tex}} ($R^2 = \VAR{summary.distributions.wave.best_fit.r2_pct | fmt(2)}\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.oleaje_serie}}
+    \caption{Serie temporal de altura significante ($H_s$), periodo pico ($T_p$) y dirección media ($D_p$).}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_rosas}}
+    \caption{Rosas de oleaje anual y estacionales.}
+\end{figure}
+
+\input{\VAR{tables.oleaje_direccional}}
+\input{\VAR{tables.oleaje_hs_tp}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\VAR{figures.oleaje_hs_tp}}
+    \caption{Densidad conjunta de $H_s$ frente a $T_p$ y curva de ajuste.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_dist}}
+    \caption{Histograma, probabilidad acumulada y ajuste teórico de $H_s$.}
+\end{figure}
+
+Mediante POT-GPD ($u = \VAR{summary.extremes_pot_gpd.wave.threshold | fmt(2)}$~m, \VAR{summary.extremes_pot_gpd.wave.n_events} eventos), la altura significante extrema alcanza \VAR{summary.extremes_pot_gpd.wave.return_levels['50'].value | fmt(2)}~m para 50 años y \VAR{summary.extremes_pot_gpd.wave.return_levels['100'].value | fmt(2)}~m para 100 años.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.oleaje_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para $H_s$.}
+\end{figure}
+
+\clearpage
+\section{Régimen de corrientes superficiales}
+La velocidad media de las corrientes superficiales es de \VAR{summary.distributions.current.mean | fmt(2)}~m/s (mediana de \VAR{summary.distributions.current.percentiles['50.0'] | fmt(2)}~m/s y percentil 99\% de \VAR{summary.distributions.current.percentiles['99.0'] | fmt(2)}~m/s). El flujo se dirige principalmente hacia el sector \textbf{\VAR{summary.directional.current.dominant_sector_name | tex}} (\VAR{summary.directional.current.dominant_sector_deg | fmt(1)}$^\circ$, \VAR{summary.directional.current.dominant_sector_pct | fmt(2)}\%).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.corriente_serie}}
+    \caption{Serie temporal de velocidad y dirección de las corrientes superficiales.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_rosas}}
+    \caption{Rosas de corrientes superficiales anual y estacionales.}
+\end{figure}
+
+\input{\VAR{tables.corriente_direccional}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_dist}}
+    \caption{Histograma y función de probabilidad acumulada de la velocidad de la corriente.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.corriente_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para corrientes superficiales.}
+\end{figure}
+
+\clearpage
+\section{Nivel del mar y tendencia}
+El nivel del mar (SWL) muestra un rango de variación robusto ($P_{99} - P_1$) de \VAR{summary.sea_level_trend.range_p99_p1_m | fmt(3)}~m y una tendencia lineal de \VAR{summary.sea_level_trend.trend_mm_yr | fmt(2)}~mm/año ($R^2 = \VAR{summary.sea_level_trend.r2 | fmt(3)}$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.nivel_mar_serie}}
+    \caption{Serie temporal del nivel del mar (SWL) y recta de tendencia lineal.}
+\end{figure}
+
+\section{Resumen consolidado de valores extremos}
+\input{\VAR{tables.periodos_retorno}}
+
+\end{document}
