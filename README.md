@@ -1,116 +1,39 @@
-# climareport
-
-climareport es una herramienta automatizada en Python diseñada para generar caracterizaciones completas de clima marítimo a partir de coordenadas geográficas y un rango de fechas. El paquete integra y procesa cuatro productos globales del Copernicus Marine Environment Monitoring Service (CMEMS):
-
-Viento superficial horario: WIND_GLO_PHY_L4_MY_012_006
-Oleaje trihorario WAVERYS: GLOBAL_MULTIYEAR_WAV_001_032
-Corrientes superficiales diarias GLORYS12V1: GLOBAL_MULTIYEAR_PHY_001_030
-Anomalía diaria del nivel del mar DUACS: SEALEVEL_GLO_PHY_L4_MY_008_047
-
-A partir de una única descarga y análisis numérico, climareport produce entregables localizados en español (es), inglés (en) y francés (fr), los cuales incluyen:
-
-Informe técnico en PDF: compilado con LaTeX, dotado de portada, folio único de trazabilidad, figuras de alta resolución, tablas direccionales y de valores extremos, atribución oficial de CMEMS, descargo de responsabilidad y referencias bibliográficas.
-Libro de Excel localizado (tablas_climatologia_<lang>.xlsx): compuesto por 13 pestañas estructuradas (Léame/ReadMe/Lisez-moi, Resumen Estadístico (describe), Fuentes, climatología mensual de viento, oleaje, corrientes y nivel del mar, tablas direccionales, tabla conjunta $H_s - T_p$, operatividad mensual por umbrales de $H_s$ y periodos de retorno).
-Datos tabulares y estructurados: tablas individuales en formato CSV y un archivo maestro summary.json con todos los resultados numéricos.
-2. Requisitos y configuración inicial
-Antes de ejecutar el flujo de análisis, asegúrate de cumplir con los siguientes pasos de preparación del entorno:
-
-Activar el entorno Conda del proyecto:
-
+climareportclimareport es un paquete modular en Python para automatizar la caracterización climatológica (marina y atmosférica) de cualquier punto costero a partir de productos globales del Copernicus Marine Environment Monitoring Service (CMEMS), generando informes técnicos en PDF (LaTeX), libros de Excel localizados, tablas CSV y un registro persistente de folios en SQLite.Características principalesIngesta automatizada con caché local: descarga y recorta series de cuatro productos CMEMS (Viento L4, Oleaje WAVERYS, Corrientes GLORYS12V1 y Nivel del mar DUACS), evitando descargas duplicadas mediante caché en data/raw/.Resolución inteligente de nodos costeros: detecta automáticamente el nodo oceánico válido más cercano mediante distancia geodésica (Haversine) cuando la coordenada solicitada cae en tierra (NaN).Motor estadístico completo:Análisis direccional en 16 sectores y distribución conjunta $H_s\text{--}T_p$ con selección automática de curva por criterio BIC (5 modelos candidatos).Ajuste comparativo de distribuciones (Weibull, Normal, Log-Normal y Gumbel) con papel probabilístico linealizado.Régimen extremal escalar mediante POT-GPD con declustering e intervalos de confianza al 95 % por bootstrap.Análisis de nivel del mar con modelo armónico desestacionalizado, ciclo estacional mensual, descomposición de varianza y verificación no paramétrica (Theil–Sen).Soporte multilingüe (es, en, fr): ejecución en uno o varios idiomas (--lang es|en|fr|all) realizando el cálculo numérico una sola vez y localizando figuras, tablas, Excel y PDF.Mapas costeros con licencia comercial: soporte para fondos vectoriales (gshhs, natural_earth) y teselas (osm, maptiler_satellite, mapbox_satellite, sentinel2) con atribución legal automática.Entregables listos para consultoría:Informe técnico en PDF con portada editorial, 16 figuras localizadas, tablas con mapa de calor, atribución oficial de CMEMS, descargo de responsabilidad, referencias bibliográficas con DOI y folio único (report_id).Libro de Excel localizado (tablas_climatologia_<lang>.xlsx) con 13 pestañas (Léame, Resumen Estadístico, Fuentes, climatología mensual, tablas direccionales, $H_s\text{--}T_p$, operatividad por umbrales de $H_s$ y periodos de retorno) + archivos CSV individuales y summary.json.Trazabilidad en SQLite: registro automático e idempotente de cada documento generado en data/reports_registry.sqlite.Productos CMEMS utilizadosCategoríaProducto CMEMSVariablesResolución / FrecuenciaVientoWIND_GLO_PHY_L4_MY_012_006eastward_wind, northward_wind0.25° / 0.125°, horarioOleajeGLOBAL_MULTIYEAR_WAV_001_032 (WAVERYS)VHM0, VTPK, VMDR0.2°, trihorarioCorrientesGLOBAL_MULTIYEAR_PHY_001_030 (GLORYS12V1)uo, vo (superficie)1/12° (~8 km), diarioNivel del marSEALEVEL_GLO_PHY_L4_MY_008_047 (DUACS)sla0.125°, diarioEstructura del proyectoclimareport/
+├── config/
+│   ├── datasets.yaml          # IDs, versiones y límites de productos CMEMS
+│   ├── settings.yaml          # Percentiles, clases, POT-GPD, operatividad y mapas
+│   └── locales/               # Diccionarios sincronizados (es.yaml, en.yaml, fr.yaml)
+├── src/climareport/
+│   ├── analysis/              # directional, distributions, extremes, trends, summary_tables
+│   ├── plotting/              # style, timeseries, roses, statistical, maps
+│   ├── reporting/             # latex_tables, builder
+│   ├── config.py              # Carga de archivos YAML
+│   ├── downloader.py          # Descarga y caché CMEMS
+│   ├── loaders.py             # Lectura NetCDF y estandarización
+│   ├── exporter.py            # CSV, Excel, summary.json y folios
+│   ├── i18n.py                # Motor de internacionalización
+│   ├── registry_db.py         # Registro persistente en SQLite
+│   └── main.py                # Orquestador CLI
+├── templates/
+│   ├── report_template.tex.j2 # Marco LaTeX común (portada, fancyhdr, atribución, referencias)
+│   ├── assets/                # Logotipo institucional
+│   └── locales/               # Cuerpos narrativos (body_es/en/fr.tex.j2)
+├── tests/                     # Pruebas unitarias (pytest)
+├── environment.yml            # Entorno Conda
+└── pyproject.toml             # Configuración del paquete
+Instalación y configuraciónCrear y activar el entorno Conda:conda env create -f environment.yml
 conda activate climareport
-
-Configurar credenciales: crea un archivo .env en la raíz del proyecto (o configura tu perfil local de copernicusmarine) con los siguientes parámetros:
-Credenciales de Copernicus Marine Services: usuario y contraseña necesarios para la descarga automatizada de archivos NetCDF.
-Tokens de mapas satelitales (opcional): MAPTILER_KEY (si empleas maptiler_satellite) o MAPBOX_TOKEN (si empleas mapbox_satellite).
-Instalación de LaTeX: verifica que cuentas con una distribución de LaTeX instalada (MiKTeX o TeX Live) y que el ejecutable pdflatex esté accesible en el PATH del sistema para permitir la compilación automática del documento PDF.
-3. Ejecución desde la línea de comandos (CLI)
-El flujo completo de descarga, análisis estadístico, generación de gráficas y compilación del informe se ejecuta invocando el módulo principal desde la terminal:
-
-python -m climareport.main --site "Nombre del Sitio" --lat 21.29 --lon -89.66 --start 1995-01-01 --end 2024-12-31 --lang es
-Parámetros disponibles
-Parámetro
-Valor por defecto
-Descripción
---site
-"Caribe 6Y"
-Nombre del sitio de estudio (se utiliza en los títulos del informe y para nombrar la carpeta de salida).
---lat
-20.2528
-Latitud objetivo en grados decimales (valores positivos al Norte, negativos al Sur).
---lon
--86.5206
-Longitud objetivo en grados decimales (valores negativos al Oeste, positivos al Este).
---start
-"2017-01-01"
-Fecha inicial del periodo de análisis en formato YYYY-MM-DD.
---end
-"2022-12-31"
-Fecha final del periodo de análisis en formato YYYY-MM-DD.
---lang
-"es"
-Idioma(s) de salida: es, en, fr, una lista separada por comas (ej. es,en) o all para generar los tres idiomas en una sola corrida.
---map
-(según settings.yaml)
-Sobrescribe el mapa base de ubicación: gshhs, natural_earth, osm, maptiler_satellite, mapbox_satellite o sentinel2.
---overwrite
-False
-Fuerza la re-descarga de los archivos NetCDF desde CMEMS ignorando el caché local almacenado en data/raw/.
---no-pdf
-False
-Genera las figuras, tablas CSV, libro Excel y archivo fuente .tex sin ejecutar la compilación con pdflatex.
-
-Ejemplos prácticos de uso
-Generar el reporte únicamente en español utilizando OpenStreetMap como mapa base:
-
-python -m climareport.main --site "Puerto Progreso" --lat 21.29 --lon -89.66 --start 1995-01-01 --end 2024-12-31 --lang es --map osm
-
-Generar los tres idiomas (español, inglés y francés) reutilizando el mismo cálculo numérico:
-
-python -m climareport.main --site "Puerto Progreso" --lat 21.29 --lon -89.66 --start 1995-01-01 --end 2024-12-31 --lang all
-
-Generar solo los archivos fuente sin compilar el PDF (útil para revisar o editar el código .tex previamente):
-
-python -m climareport.main --site "Puerto Progreso" --lat 21.29 --lon -89.66 --start 1995-01-01 --end 2024-12-31 --lang en --no-pdf
-4. Estructura de archivos generados
-Al concluir la ejecución, todos los productos quedan organizados jerárquicamente por sitio e idioma dentro del directorio outputs/<slug_sitio>/<lang>/:
-
-Ruta / Archivo
-Contenido generado
-figures/
-16 figuras localizadas: mapa de ubicación, series temporales, rosas anuales y estacionales, histogramas, funciones de distribución acumulada (CDF), papel probabilístico, densidad conjunta $H_s - T_p$, ajustes de extremos POT-GPD y ciclo estacional del nivel del mar.
-tables/
-Archivos CSV individuales correspondientes a todas las tablas estadísticas, direccionales y operativas.
-tablas_climatologia_<lang>.xlsx
-Libro de Excel consolidado que agrupa las 13 pestañas localizadas con formato listo para entrega.
-summary.json
-Resumen numérico integral, metadatos del análisis, folio único (report_id) y rutas a los artefactos generados.
-report/
-Archivo fuente .tex, tablas LaTeX estilizadas con mapa de calor y el documento PDF compilado (informe_<sitio>_es.pdf, report_<sitio>_en.pdf o rapport_<sitio>_fr.pdf).
-
-
-Nota sobre el caché de datos: Los archivos NetCDF crudos descargados desde CMEMS se almacenan automáticamente en data/raw/<slug_sitio>/. Esto evita descargas redundantes si vuelves a ejecutar el análisis para el mismo sitio o si decides generar informes en idiomas adicionales.
-5. Configuración personalizada (carpeta config/)
-El comportamiento estadístico, gráfico y textual del paquete se controla mediante archivos YAML ubicados en el directorio config/:
-
-config/settings.yaml: centraliza los parámetros técnicos del análisis, incluyendo percentiles estadísticos, intervalos de clases direccionales, configuración del análisis de extremos POT-GPD (percentil umbral, ventana en horas de declustering, periodos de retorno e iteraciones bootstrap), umbrales de operatividad de oleaje (workability.hs_thresholds_m), formato de exportación de figuras (png o pdf) y preferencias cartográficas (map_basemap, map_half_span_deg, gshhs_scale, satellite_zoom).
-config/datasets.yaml: define los identificadores exactos, variables y metadatos técnicos de los cuatro productos de CMEMS utilizados.
-config/locales/es.yaml, en.yaml y fr.yaml: contienen los diccionarios de traducción para nombres de variables, encabezados de columnas, pestañas de Excel, etiquetas de gráficas y cláusulas legales.
-6. Recompilación rápida del PDF (sin recalcular ni descargar)
-Si realizas modificaciones menores en las plantillas LaTeX (templates/report_template.tex.j2 o templates/locales/body_*.tex.j2), no es necesario volver a ejecutar el flujo completo de descarga y cálculo. Puedes recompilar el documento directamente a partir del archivo summary.json existente:
-
-python -c "from climareport.reporting.builder import build_latex_report; build_latex_report('outputs/puerto_progreso/es/summary.json', compile_pdf=True, lang='es')"
-
-Para recompilar los informes en los tres idiomas simultáneamente:
-
-python -c "from climareport.reporting.builder import build_latex_report; [build_latex_report(f'outputs/puerto_progreso/{l}/summary.json', compile_pdf=True, lang=l) for l in ('es','en','fr')]"
-7. Pruebas automatizadas y buenas prácticas
-Para garantizar la calidad técnica y la validez científica de los resultados generados, ten en cuenta las siguientes recomendaciones:
-
-Ejecución de pruebas unitarias: corre la batería de pruebas automatizadas antes de integrar cambios en el código o iniciar campañas de cálculo de largo plazo:
-
-pytest -v
-
-Validación espacial del nodo: inspecciona siempre el mapa de ubicación generado para confirmar que el punto de estudio se encuentra correctamente posicionado respecto a la línea de costa, y verifica la distancia real al nodo oceánico extraído en la pestaña Fuentes del libro de Excel.
-Longitud de las series temporales: para estudios climáticos que evalúen tendencias de nivel del mar o periodos de retorno extremos (de 50 a 100 años), emplea ventanas temporales de al menos 20 a 30 años de datos continuos.
-Propiedad intelectual y trazabilidad: conserva íntegras la atribución oficial a CMEMS y las cláusulas de descargo de responsabilidad al distribuir informes PDF o tablas de resultados a terceros.
-
+Instalar el paquete en modo editable:python -m pip install -e .
+Configurar credenciales:Inicia sesión una sola vez en Copernicus Marine:copernicusmarine login
+(Opcional) Crea un archivo .env en la raíz a partir de .env.example si deseas usar teselas satelitales comerciales (MAPTILER_KEY o MAPBOX_TOKEN).Compilador LaTeX (para generar PDF):Instala MiKTeX o TeX Live y asegúrate de que pdflatex esté disponible en el PATH.Uso rápido (CLI)python -m climareport.main \
+  --site "Puerto Progreso" \
+  --lat 21.29 \
+  --lon -89.66 \
+  --start 1995-01-01 \
+  --end 2024-12-31 \
+  --lang all \
+  --map osm
+Parámetros disponiblesParámetroPor defectoDescripción--site"Caribe 6Y"Nombre del sitio de estudio.--lat20.2528Latitud objetivo en grados decimales.--lon-86.5206Longitud objetivo en grados decimales.--start"2017-01-01"Fecha inicial (YYYY-MM-DD).--end"2022-12-31"Fecha final (YYYY-MM-DD).--lang"es"Idioma(s): es, en, fr, lista (es,en) o all.--map(settings.yaml)Mapa base: gshhs, natural_earth, osm, maptiler_satellite, mapbox_satellite, sentinel2.--overwriteFalseFuerza re-descarga desde CMEMS ignorando el caché local.--no-pdfFalseGenera artefactos y .tex sin invocar pdflatex.Recompilación rápida del PDF (sin recalcular)Si editas las plantillas LaTeX, puedes recompilar directamente desde summary.json:python -c "from climareport.reporting.builder import build_latex_report; build_latex_report('outputs/puerto_progreso/es/summary.json', compile_pdf=True, lang='es')"
+Consultar folios registrados en SQLitepython -c "from climareport.registry_db import list_reports; [print(r['report_id'], '|', r['site_name'], '|', r['lang'], '|', r['pdf_path']) for r in list_reports(limit=20)]"
+Pruebas automatizadaspytest -v
+Atribución de datos y descargo de responsabilidadLos informes y tablas generados por climareport utilizan información del E.U. Copernicus Marine Service (CMEMS). Ni la Comisión Europea ni Mercator Ocean International asumen responsabilidad alguna por el uso que pueda hacerse de los datos. Los resultados corresponden al nodo oceánico más cercano en productos globales de reanálisis y altimetría y tienen carácter de caracterización base; no sustituyen campañas de medición in situ ni estudios locales de propagación o ingeniería de detalle.
