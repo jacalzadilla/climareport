@@ -28,9 +28,13 @@ extremes:
     percentile: 99.5
     decluster_hours: 0.0
 
-# Nuevo bloque de visualización:
 plotting:
-  fig_format: "png"       # "png" para inspección rápida, "pdf" para LaTeX
-  map_basemap: "gshhs"    # Opciones: "gshhs", "satellite", "natural_earth"
-  gshhs_scale: "high"     # Opciones: "c", "l", "i", "high" ("h"), "full" ("f")
-  satellite_zoom: 10      # 9-10 regional, 12-14 detalle portuario
+  fig_format: "png"
+  map_basemap: "osm"          # O "maptiler_satellite" / "mapbox_satellite"
+  map_half_span_deg: 0.15     # ~6.5 km de ancho (sube a 0.05 si el punto está más lejos)
+  satellite_zoom: 12          # 14 para muelles grandes; 15 para espigones pequeños
+  gshhs_scale: "full"
+  show_extraction_nodes: false
+
+workability:
+  hs_thresholds_m: [0.5, 1.0, 1.5, 2.0, 2.5]

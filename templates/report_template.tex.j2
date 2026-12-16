@@ -2,150 +2,155 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla,es-noshorthands]{babel}
-\usepackage[margin=2.2cm]{geometry}
+\makeatletter
+\providecommand{\IfDocumentMetadataT}{\@gobble}
+\providecommand{\IfDocumentMetadataF}{\@firstofone}
+\providecommand{\IfDocumentMetadataTF}{\@secondoftwo}
+\makeatother
+\usepackage[\VAR{loc.babel_options}]{babel}
+\usepackage[left=2.0cm, right=2.0cm, top=2.2cm, bottom=2.5cm, headheight=22pt]{geometry}
 \usepackage{graphicx}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage[table]{xcolor}
 \usepackage{float}
-\usepackage{hyperref}
+\usepackage{lmodern}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true, linkcolor=azulmarino, urlcolor=azulmarino, citecolor=azulmarino]{hyperref}
+
+\definecolor{azulmarino}{RGB}{20, 61, 89}
+\definecolor{grissuave}{RGB}{90, 98, 106}
+\definecolor{fondocaja}{RGB}{245, 248, 251}
+\renewcommand{\baselinestretch}{1.15}
 
 \graphicspath{{../}}
 
-\title{\textbf{Caracterización Climatológica Marina y Atmosférica}\\
-\large Sitio de estudio: \VAR{summary.metadata.site_name | tex}}
-\author{Reporte automatizado con \texttt{climareport} (datos CMEMS)}
-\date{Periodo analizado: \VAR{summary.metadata.requested_start} a \VAR{summary.metadata.requested_end}}
+% Encabezado y pie de página institucional con folio y crédito CMEMS
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{grissuave}\VAR{summary.metadata.site_name | tex}}
+\fancyhead[R]{\footnotesize\sffamily\color{grissuave}\VAR{t.report.title}}
+\fancyfoot[L]{\scriptsize\sffamily\color{grissuave}\VAR{t.plots.cmems_credit}}
+\fancyfoot[C]{\scriptsize\sffamily\color{grissuave}\texttt{\VAR{report_id | tex}}}
+\fancyfoot[R]{\scriptsize\sffamily\color{grissuave}\VAR{t.report.page_label}~\thepage~/~\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{grissuave!45}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{grissuave!45}\leaders\hrule height \footrulewidth\hfill}}
 
 \begin{document}
-\maketitle
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \sffamily
+
+    \vspace*{0.3cm}
+    \BLOCK{if logo_path}
+        \includegraphics[width=0.6\textwidth]{\VAR{logo_path}}
+    \BLOCK{endif}
+    %# \hfill \includegraphics[height=2.4cm]{ruta/logo_institucional.png}
+
+    \vspace{1.2cm}
+
+    {\color{azulmarino}\rule{0.85\textwidth}{1.2pt}}\par
+    \vspace{0.7cm}
+    {\fontsize{24}{30}\selectfont\bfseries\color{azulmarino}
+        \VAR{t.report.title}\par
+    }
+    \vspace{0.7cm}
+    {\color{azulmarino}\rule{0.85\textwidth}{1.2pt}}\par
+
+    \vspace{2.0cm}
+
+    {\fontsize{13}{18}\selectfont\color{grissuave}
+        \VAR{t.report.study_site_label}\par
+    }
+    \vspace{0.32cm}
+    {\fontsize{20}{26}\selectfont\bfseries
+        \VAR{summary.metadata.site_name | tex}\par
+    }
+
+    \vfill
+
+    {\color{grissuave}\rule{0.55\textwidth}{0.5pt}}\par
+    \vspace{0.5cm}
+    {\fontsize{11}{16}\selectfont
+        \VAR{t.report.subtitle_engine}~(v\VAR{engine_version | tex})\par
+        \vspace{0.25cm}
+        \textbf{\VAR{t.report.analyzed_period_label}} \VAR{summary.metadata.requested_start} \VAR{t.report.to_word} \VAR{summary.metadata.requested_end}\par
+        \vspace{0.20cm}
+        \textbf{\VAR{t.report.folio_label}} \texttt{\VAR{report_id | tex}}\par
+        \vspace{0.20cm}
+        \color{grissuave}\VAR{t.report.generated_on_label} \today\par
+    }
+    \vspace*{0.6cm}
+\end{titlepage}
+
 \tableofcontents
 \clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
 
-\section{Ubicación y fuentes de información}
-El presente estudio caracteriza el régimen medio y extremal de viento, oleaje, corrientes superficiales y nivel del mar en el punto de referencia \textbf{\VAR{summary.metadata.site_name | tex}}, localizado en la coordenada (\VAR{summary.metadata.target_lat | fmt(4)}$^\circ$ N, \VAR{summary.metadata.target_lon | fmt(4)}$^\circ$ E), utilizando series históricas de Copernicus Marine Service (CMEMS).
+\setlength{\parskip}{1.4ex}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.82\textwidth]{\VAR{figures.mapa_ubicacion}}
-    \caption{Ubicación del punto de referencia y nodos oceánicos válidos extraídos de cada base de datos CMEMS.}
-    \label{fig:mapa_ubicacion}
-\end{figure}
-
-\input{\VAR{tables.nodos_extraccion}}
+\BLOCK{include body_template}
 
 \clearpage
-\section{Régimen de viento}
-La velocidad media del viento es de \VAR{summary.distributions.wind.mean | fmt(2)}~m/s (desviación estándar de \VAR{summary.distributions.wind.std | fmt(2)}~m/s), con una mediana de \VAR{summary.distributions.wind.percentiles['50.0'] | fmt(2)}~m/s y un percentil 99\% de \VAR{summary.distributions.wind.percentiles['99.0'] | fmt(2)}~m/s. La dirección predominante proviene del sector \textbf{\VAR{summary.directional.wind.dominant_sector_name | tex}} (\VAR{summary.directional.wind.dominant_sector_deg | fmt(1)}$^\circ$), concentrando el \VAR{summary.directional.wind.dominant_sector_pct | fmt(2)}\% de las observaciones. El mejor ajuste probabilístico corresponde a la distribución \textbf{\VAR{summary.distributions.wind.best_fit.name | tex}} ($R^2 = \VAR{summary.distributions.wind.best_fit.r2_pct | fmt(2)}\%$).
+\section*{\VAR{t.report.sec_attribution}}
+\addcontentsline{toc}{section}{\VAR{t.report.sec_attribution}}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{\VAR{figures.viento_serie}}
-    \caption{Serie temporal de velocidad y dirección del viento.}
-\end{figure}
+\noindent \VAR{t.report.cmems_attribution_block}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_rosas}}
-    \caption{Rosas de viento anual y estacionales.}
-\end{figure}
+\noindent\textbf{\VAR{t.report.cmems_products_heading}}
+\begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item \textit{Global Ocean Hourly Reprocessed Sea Surface Wind and Stress (L4)} (\texttt{WIND\_GLO\_PHY\_L4\_MY\_012\_006}) --- \url{https://doi.org/10.48670/moi-00185}
+    \item \textit{Global Ocean Waves Reanalysis (WAVERYS)} (\texttt{GLOBAL\_MULTIYEAR\_WAV\_001\_032}) --- \url{https://doi.org/10.48670/moi-00022}
+    \item \textit{Global Ocean Physics Reanalysis (GLORYS12V1)} (\texttt{GLOBAL\_MULTIYEAR\_PHY\_001\_030}) --- \url{https://doi.org/10.48670/moi-00021}
+    \item \textit{Global Ocean Gridded L4 Sea Surface Heights (DUACS)} (\texttt{SEALEVEL\_GLO\_PHY\_L4\_MY\_008\_047}) --- \url{https://doi.org/10.48670/moi-00148}
+\end{itemize}
 
-\input{\VAR{tables.viento_direccional}}
+\noindent\textbf{\VAR{t.report.licence_label}} \url{https://marine.copernicus.eu/user-corner/service-commitments-and-licence}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_dist}}
-    \caption{Histograma, función de probabilidad acumulada y ajuste teórico de la velocidad del viento.}
-\end{figure}
-
-En el régimen extremal POT-GPD (umbral $u = \VAR{summary.extremes_pot_gpd.wind.threshold | fmt(2)}$~m/s, \VAR{summary.extremes_pot_gpd.wind.n_events} eventos independientes), se estima una velocidad de \VAR{summary.extremes_pot_gpd.wind.return_levels['50'].value | fmt(2)}~m/s para un periodo de retorno de 50 años y de \VAR{summary.extremes_pot_gpd.wind.return_levels['100'].value | fmt(2)}~m/s para 100 años.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.82\textwidth]{\VAR{figures.viento_pot}}
-    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para el viento.}
-\end{figure}
+\vspace{0.4cm}
+\noindent\fcolorbox{azulmarino!45}{fondocaja}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \small
+        \textbf{\VAR{t.report.disclaimer_heading}}\par
+        \vspace{0.25em}
+        \VAR{t.report.disclaimer_scope}
+    }%
+}
 
 \clearpage
-\section{Régimen de oleaje}
-La altura de ola significante ($H_s$) presenta un valor medio de \VAR{summary.distributions.wave.mean | fmt(2)}~m (mediana de \VAR{summary.distributions.wave.percentiles['50.0'] | fmt(2)}~m y percentil 99\% de \VAR{summary.distributions.wave.percentiles['99.0'] | fmt(2)}~m). El oleaje incide predominantemente desde el sector \textbf{\VAR{summary.directional.wave.dominant_sector_name | tex}} (\VAR{summary.directional.wave.dominant_sector_deg | fmt(1)}$^\circ$, \VAR{summary.directional.wave.dominant_sector_pct | fmt(2)}\%). En la distribución conjunta $H_s$--$T_p$, el estado de mar modal se ubica en $H_s \approx \VAR{summary.wave_joint_hs_tp.mode_hs_m | fmt(2)}$~m y $T_p \approx \VAR{summary.wave_joint_hs_tp.mode_tp_s | fmt(1)}$~s (\VAR{summary.wave_joint_hs_tp.mode_pct | fmt(2)}\%). La distribución con mejor ajuste es \textbf{\VAR{summary.distributions.wave.best_fit.name | tex}} ($R^2 = \VAR{summary.distributions.wave.best_fit.r2_pct | fmt(2)}\%$).
+\section*{\VAR{t.report.sec_references}}
+\addcontentsline{toc}{section}{\VAR{t.report.sec_references}}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{\VAR{figures.oleaje_serie}}
-    \caption{Serie temporal de altura significante ($H_s$), periodo pico ($T_p$) y dirección media ($D_p$).}
-\end{figure}
+\begin{list}{}{%
+    \setlength{\leftmargin}{1cm}%
+    \setlength{\itemindent}{-1cm}%
+    \setlength{\labelwidth}{0pt}%
+    \setlength{\labelsep}{0pt}%
+    \setlength{\itemsep}{0.6em}%
+    \setlength{\parsep}{0pt}%
+}
+    \item Coles, S. (2001). \textit{An Introduction to Statistical Modeling of Extreme Values}. Springer Series in Statistics, Springer-Verlag London. \url{https://doi.org/10.1007/978-1-4471-3675-0}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_rosas}}
-    \caption{Rosas de oleaje anual y estacionales.}
-\end{figure}
+    \item E.U. Copernicus Marine Service Information (CMEMS). \textit{Global Ocean Hourly Reprocessed Sea Surface Wind and Stress from Scatterometer and Model} (\texttt{WIND\_GLO\_PHY\_L4\_MY\_012\_006}). Marine Data Store (MDS). \url{https://doi.org/10.48670/moi-00185}
 
-\input{\VAR{tables.oleaje_direccional}}
-\input{\VAR{tables.oleaje_hs_tp}}
+    \item E.U. Copernicus Marine Service Information (CMEMS). \textit{Global Ocean Gridded L4 Sea Surface Heights and Derived Variables Reprocessed 1993 Ongoing} (\texttt{SEALEVEL\_GLO\_PHY\_L4\_MY\_008\_047}). Marine Data Store (MDS). \url{https://doi.org/10.48670/moi-00148}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.68\textwidth]{\VAR{figures.oleaje_hs_tp}}
-    \caption{Densidad conjunta de $H_s$ frente a $T_p$ y curva de ajuste.}
-\end{figure}
+    \item Hersbach, H., Bell, B., Berrisford, P., Hirahara, S., Hor\'anyi, A., Mu\~noz-Sabater, J., Nicolas, J., Peubey, C., Radu, R., Schepers, D., Simmons, A., Soci, C., Abdalla, S., Abellan, X., Balsamo, G., Bechtold, P., Biavati, G., Bidlot, J., Bonavita, M., De Chiara, G., Dahlgren, P., Dee, D., Diamantakis, M., Dragani, R., Flemming, J., Forbes, R., Fuentes, M., Geer, A., Haimberger, L., Healy, S., Hogan, R.~J., H\'olm, E., Janiskov\'a, M., Keeley, S., Laloyaux, P., Lopez, P., Lupu, C., Radnoti, G., de Rosnay, P., Rozum, I., Vamborg, F., Villaume, S., and Th\'epaut, J.-N. (2020). The ERA5 global reanalysis. \textit{Quarterly Journal of the Royal Meteorological Society}, 146(730):1999--2049. \url{https://doi.org/10.1002/qj.3803}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_dist}}
-    \caption{Histograma, probabilidad acumulada y ajuste teórico de $H_s$.}
-\end{figure}
+    \item Law-Chune, S., Aouf, L., Dalphinet, A., Levier, B., Drillet, Y., and Drevillon, M. (2021). WAVERYS: a CMEMS global wave reanalysis during the altimetry period. \textit{Ocean Dynamics}, 71(3):357--378. \url{https://doi.org/10.1007/s10236-020-01433-w} (CMEMS \texttt{GLOBAL\_MULTIYEAR\_WAV\_001\_032}, \url{https://doi.org/10.48670/moi-00022}).
 
-Mediante POT-GPD ($u = \VAR{summary.extremes_pot_gpd.wave.threshold | fmt(2)}$~m, \VAR{summary.extremes_pot_gpd.wave.n_events} eventos), la altura significante extrema alcanza \VAR{summary.extremes_pot_gpd.wave.return_levels['50'].value | fmt(2)}~m para 50 años y \VAR{summary.extremes_pot_gpd.wave.return_levels['100'].value | fmt(2)}~m para 100 años.
+    \item Lellouche, J.-M., Le Galloudec, O., Greiner, E., Garric, G., Regnier, C., Drevillon, M., Bourdalle-Badie, R., Bricaud, C., Drillet, Y., and Le Traon, P.-Y. (2018). The Copernicus Marine Environment Monitoring Service global ocean 1/12$^\circ$ physical reanalysis GLORYS12V1: description and quality assessment. \textit{American Geophysical Union, Ocean Sciences Meeting}, 2046, OM14B--2046 (CMEMS \texttt{GLOBAL\_MULTIYEAR\_PHY\_001\_030}, \url{https://doi.org/10.48670/moi-00021}).
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.82\textwidth]{\VAR{figures.oleaje_pot}}
-    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para $H_s$.}
-\end{figure}
-
-\clearpage
-\section{Régimen de corrientes superficiales}
-La velocidad media de las corrientes superficiales es de \VAR{summary.distributions.current.mean | fmt(2)}~m/s (mediana de \VAR{summary.distributions.current.percentiles['50.0'] | fmt(2)}~m/s y percentil 99\% de \VAR{summary.distributions.current.percentiles['99.0'] | fmt(2)}~m/s). El flujo se dirige principalmente hacia el sector \textbf{\VAR{summary.directional.current.dominant_sector_name | tex}} (\VAR{summary.directional.current.dominant_sector_deg | fmt(1)}$^\circ$, \VAR{summary.directional.current.dominant_sector_pct | fmt(2)}\%).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{\VAR{figures.corriente_serie}}
-    \caption{Serie temporal de velocidad y dirección de las corrientes superficiales.}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_rosas}}
-    \caption{Rosas de corrientes superficiales anual y estacionales.}
-\end{figure}
-
-\input{\VAR{tables.corriente_direccional}}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_dist}}
-    \caption{Histograma y función de probabilidad acumulada de la velocidad de la corriente.}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.82\textwidth]{\VAR{figures.corriente_pot}}
-    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para corrientes superficiales.}
-\end{figure}
-
-\clearpage
-\section{Nivel del mar y tendencia}
-El nivel del mar (SWL) muestra un rango de variación robusto ($P_{99} - P_1$) de \VAR{summary.sea_level_trend.range_p99_p1_m | fmt(3)}~m y una tendencia lineal de \VAR{summary.sea_level_trend.trend_mm_yr | fmt(2)}~mm/año ($R^2 = \VAR{summary.sea_level_trend.r2 | fmt(3)}$).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{\VAR{figures.nivel_mar_serie}}
-    \caption{Serie temporal del nivel del mar (SWL) y recta de tendencia lineal.}
-\end{figure}
-
-\section{Resumen consolidado de valores extremos}
-\input{\VAR{tables.periodos_retorno}}
+    \item Taburet, G., Sanchez-Roman, A., Ballarotta, M., Pujol, M.-I., Legeais, J.-F., Fournier, F., Faugere, Y., and Dibarboure, G. (2019). DUACS DT2018: 25 years of reprocessed sea level altimetry products. \textit{Ocean Science}, 15(5):1207--1224. \url{https://doi.org/10.5194/os-15-1207-2019}
+\end{list}
 
 \end{document}

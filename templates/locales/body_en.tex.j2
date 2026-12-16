@@ -1,0 +1,176 @@
+\section{Location, Data Sources, and Methodology}
+The marine climate of \textbf{\VAR{summary.metadata.site_name | tex}} (Figure~\ref{fig:mapa_ubicacion}) was characterized from the main variables governing coastal dynamics: wind, waves, surface currents, and sea level. Products from the \textit{Copernicus Marine Environment Monitoring Service} (CMEMS) were used, integrating satellite observations, \textit{in situ} measurements, and data-assimilating numerical models. The reference point was located at coordinates (\VAR{summary.metadata.target_lat | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lat >= 0}N\BLOCK{else}S\BLOCK{endif}, \VAR{summary.metadata.target_lon | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lon >= 0}E\BLOCK{else}W\BLOCK{endif}), summarized in Table~\ref{tab:nodos_extraccion}. The analyzed period spanned from \VAR{summary.metadata.requested_start} to \VAR{summary.metadata.requested_end} (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~years), capturing the seasonal and interannual variability of the region.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.mapa_ubicacion}}
+    \caption{Geographic location of the marine climate analysis point.}
+    \label{fig:mapa_ubicacion}
+\end{figure}
+
+\input{\VAR{tables.nodos_extraccion}}
+
+For wind, waves, and surface currents, time series, directional frequency diagrams (annual and seasonal roses), and mean and extreme regimes were evaluated. The mean regime was analyzed through frequency histograms, cumulative distribution functions, and, for wind and waves, a comparative fit of four theoretical distributions (Weibull, Normal, Log-Normal, and Gumbel), selecting the distribution yielding the highest coefficient of determination ($R^2$).
+
+The scalar extreme regime was estimated using the \textit{Peaks Over Threshold} (POT) methodology, selecting temporally independent events exceeding a predefined high threshold for each variable. The resulting exceedances were fitted to a \textit{Generalized Pareto Distribution} (GPD) with 95\% confidence intervals obtained via \textit{bootstrap} resampling. Finally, for sea level, the monthly seasonal cycle, variance decomposition, and deseasonalized linear trend were evaluated.
+
+\clearpage
+\section{Wind Regime}
+Surface wind was characterized using the CMEMS \textit{Global Ocean -- Level 4 Sea Surface Wind and Stress Fields} product (\texttt{WIND\_GLO\_PHY\_L4\_MY\_012\_006}), which provides hourly wind fields at spatial resolutions of 0.25$^\circ$ and 0.125$^\circ$. This dataset combines scatterometer observations with the ECMWF ERA5 reanalysis to correct persistent biases in hourly surface wind fields.
+
+The time series of wind speed and direction for the full period is shown in Figure~\ref{fig:viento_serie}. Figure~\ref{fig:viento_rosas} presents the annual and seasonal wind roses, and Table~\ref{tab:viento_dir} details the percentage distribution by directional sectors and speed classes. On an annual basis, the prevailing wind blows from the \textbf{\VAR{summary.directional.wind.dominant_sector_name | tr_sector | tex}} sector (\VAR{summary.directional.wind.dominant_sector_deg | fmt(1)}$^\circ$), accounting for \VAR{summary.directional.wind.dominant_sector_pct | fmt(2)}\% of observations.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.viento_serie}}
+    \caption{Time series of wind speed and direction.}
+    \label{fig:viento_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_rosas}}
+    \caption{Annual and seasonal wind roses.}
+    \label{fig:viento_rosas}
+\end{figure}
+
+\input{\VAR{tables.viento_direccional}}
+
+In the mean regime (Figure~\ref{fig:viento_dist}), wind speed exhibits a mean of \VAR{summary.distributions.wind.mean | fmt(2)}~m/s (standard deviation of \VAR{summary.distributions.wind.std | fmt(2)}~m/s), a median of \VAR{summary.distributions.wind.percentiles['50.0'] | fmt(2)}~m/s, a 75th percentile of \VAR{summary.distributions.wind.percentiles['75.0'] | fmt(2)}~m/s, and a 99th percentile of \VAR{summary.distributions.wind.percentiles['99.0'] | fmt(2)}~m/s. Among the candidate distributions, the best fit corresponds to \textbf{\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wind.best_fit.r2_pct | fmt(2)}\%$), shown on the probability paper in Figure~\ref{fig:viento_dist}c.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_dist}}
+    \caption{Wind speed distribution: (a) histogram, (b) cumulative probability, and (c) probability paper of the best-fit distribution (\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}).}
+    \label{fig:viento_dist}
+\end{figure}
+
+For the POT-GPD extreme value analysis, a threshold corresponding to the 99.9th percentile ($u = \VAR{summary.extremes_pot_gpd.wind.threshold | fmt(2)}$~m/s) was applied, identifying \VAR{summary.extremes_pot_gpd.wind.n_events} independent events (Figure~\ref{fig:viento_pot}). Extreme wind speeds are estimated at \VAR{summary.extremes_pot_gpd.wind.return_levels['50'].value | fmt(2)}~m/s for a 50-year return period and \VAR{summary.extremes_pot_gpd.wind.return_levels['100'].value | fmt(2)}~m/s for 100~years. Note that atmospheric reanalysis products tend to underestimate wind intensities associated with tropical cyclones; therefore, these values may be conservative under intense hurricane conditions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.viento_pot}}
+    \caption{POT-GPD extreme value fit and 95\% confidence intervals for wind speed.}
+    \label{fig:viento_pot}
+\end{figure}
+
+\clearpage
+\section{Wave Regime}
+Waves were characterized using the CMEMS global wave reanalysis WAVERYS, which provides 3-hourly time series of significant wave height ($H_s$), peak period ($T_p$), and mean wave direction ($D_p$) on a regular 0.2$^\circ$ grid from 1980 to the present. The product is derived from the third-generation spectral model MFWAM, incorporates ocean current effects from GLORYS12, and assimilates altimetric $H_s$ observations as well as Sentinel-1 SAR directional wave spectra since 2017 (Law-Chune et al., 2021).
+
+The time series of $H_s$, $T_p$, and $D_p$ off \textbf{\VAR{summary.metadata.site_name | tex}} is shown in Figure~\ref{fig:oleaje_serie}. Annual and seasonal wave roses are presented in Figure~\ref{fig:oleaje_rosas} and their directional frequencies in Table~\ref{tab:oleaje_dir}. On an annual basis, waves arrive predominantly from the \textbf{\VAR{summary.directional.wave.dominant_sector_name | tr_sector | tex}} sector (\VAR{summary.directional.wave.dominant_sector_deg | fmt(1)}$^\circ$), accounting for \VAR{summary.directional.wave.dominant_sector_pct | fmt(2)}\% of the records.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.oleaje_serie}}
+    \caption{Time series of significant wave height ($H_s$), peak period ($T_p$), and mean direction ($D_p$).}
+    \label{fig:oleaje_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_rosas}}
+    \caption{Annual and seasonal wave roses.}
+    \label{fig:oleaje_rosas}
+\end{figure}
+
+\input{\VAR{tables.oleaje_direccional}}
+
+Regarding the mean regime of $H_s$ (Figure~\ref{fig:oleaje_dist}), the average value is \VAR{summary.distributions.wave.mean | fmt(2)}~m (median of \VAR{summary.distributions.wave.percentiles['50.0'] | fmt(2)}~m and 99th percentile of \VAR{summary.distributions.wave.percentiles['99.0'] | fmt(2)}~m), remaining below \VAR{summary.distributions.wave.percentiles['75.0'] | fmt(2)}~m 75\% of the time. The theoretical distribution with the best fit is \textbf{\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wave.best_fit.r2_pct | fmt(2)}\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_dist}}
+    \caption{Distribution of $H_s$: (a) histogram, (b) cumulative probability, and (c) probability paper of the best-fit distribution (\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}).}
+    \label{fig:oleaje_dist}
+\end{figure}
+
+The joint distribution of $H_s$ versus $T_p$ is presented in Figure~\ref{fig:oleaje_hs_tp} and quantified in Table~\ref{tab:oleaje_hs_tp}. The modal sea state occurs around $H_s \approx \VAR{summary.wave_joint_hs_tp.mode_hs_m | fmt(2)}$~m and $T_p \approx \VAR{summary.wave_joint_hs_tp.mode_tp_s | fmt(1)}$~s, with a frequency of occurrence of \VAR{summary.wave_joint_hs_tp.mode_pct | fmt(2)}\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\VAR{figures.oleaje_hs_tp}}
+    \caption{Joint density of $H_s$ versus $T_p$ and fitted curve.}
+    \label{fig:oleaje_hs_tp}
+\end{figure}
+
+\input{\VAR{tables.oleaje_hs_tp}}
+
+In the POT-GPD extreme regime (Figure~\ref{fig:oleaje_pot}), using the 99.9th percentile as threshold ($H_{s99.9} = \VAR{summary.extremes_pot_gpd.wave.threshold | fmt(2)}$~m, \VAR{summary.extremes_pot_gpd.wave.n_events} independent events), significant wave height reaches \VAR{summary.extremes_pot_gpd.wave.return_levels['50'].value | fmt(2)}~m for a 50-year return period and \VAR{summary.extremes_pot_gpd.wave.return_levels['100'].value | fmt(2)}~m for 100~years.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.oleaje_pot}}
+    \caption{POT-GPD extreme value fit and 95\% confidence intervals for $H_s$.}
+    \label{fig:oleaje_pot}
+\end{figure}
+
+\clearpage
+\section{Surface Current Regime}
+Surface currents were obtained from the CMEMS global ocean reanalysis GLORYS12V1, which covers the altimetric period from 1993 onward at a horizontal resolution of 1/12$^\circ$ (approximately 8~km), 50 vertical levels, and daily averages. The system is based on the NEMO numerical platform forced at the surface by ECMWF atmospheric reanalyses and assimilates altimetric observations, satellite sea surface temperature, and \textit{in situ} profiles via a reduced-order Kalman filter complemented by a 3D-VAR scheme (Lellouche et al., 2018). The surface layer of the model was extracted for this study.
+
+Figure~\ref{fig:corriente_serie} shows the time series of surface current speed and direction. Annual and seasonal roses are presented in Figure~\ref{fig:corriente_rosas} and their directional frequencies in Table~\ref{tab:corriente_dir}. The flow is directed predominantly toward the \textbf{\VAR{summary.directional.current.dominant_sector_name | tr_sector | tex}} sector (\VAR{summary.directional.current.dominant_sector_deg | fmt(1)}$^\circ$), accounting for \VAR{summary.directional.current.dominant_sector_pct | fmt(2)}\% of observations.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.corriente_serie}}
+    \caption{Time series of surface current speed and direction.}
+    \label{fig:corriente_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_rosas}}
+    \caption{Annual and seasonal surface current roses.}
+    \label{fig:corriente_rosas}
+\end{figure}
+
+\input{\VAR{tables.corriente_direccional}}
+
+In the mean regime for the analyzed period (Figure~\ref{fig:corriente_dist}), surface currents exhibit a mean speed of \VAR{summary.distributions.current.mean | fmt(2)}~m/s (median of \VAR{summary.distributions.current.percentiles['50.0'] | fmt(2)}~m/s and 99th percentile of \VAR{summary.distributions.current.percentiles['99.0'] | fmt(2)}~m/s), remaining below \VAR{summary.distributions.current.percentiles['75.0'] | fmt(2)}~m/s 75\% of the time.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_dist}}
+    \caption{Histogram and cumulative probability function of surface current speed.}
+    \label{fig:corriente_dist}
+\end{figure}
+
+The POT-GPD extreme regime was evaluated using a threshold at the 99.5th percentile ($u = \VAR{summary.extremes_pot_gpd.current.threshold | fmt(2)}$~m/s, \VAR{summary.extremes_pot_gpd.current.n_events} independent events; Figure~\ref{fig:corriente_pot}). Current speeds are estimated at \VAR{summary.extremes_pot_gpd.current.return_levels['1'].value | fmt(2)}~m/s for a 1-year return period and \VAR{summary.extremes_pot_gpd.current.return_levels['100'].value | fmt(2)}~m/s for 100~years.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.corriente_pot}}
+    \caption{POT-GPD extreme value fit and 95\% confidence intervals for surface currents.}
+    \label{fig:corriente_pot}
+\end{figure}
+
+\clearpage
+\section{Sea Level and Trend}
+The sea-level analysis was performed on daily sea-level anomalies (\texttt{sla}) from DUACS satellite altimetry, which exclude astronomical tides and represent subtidal, seasonal, and interannual variability (excluding hourly storm surge and wave setup). Over the analyzed period (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~years), sea level exhibits a robust range ($P_{99} - P_1$) of \VAR{summary.sea_level_trend.range_p99_p1_m | fmt(3)}~m, with a maximum anomaly of \VAR{summary.sea_level_trend.max_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.max_date}) and a minimum of \VAR{summary.sea_level_trend.min_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.min_date}).
+
+Using the deseasonalized harmonic model with autocorrelation-adjusted effective degrees of freedom ($r_1 = \VAR{summary.sea_level_trend.r1_autocorr | fmt(2)}$, $N_{\text{eff}} = \VAR{summary.sea_level_trend.n_eff | fmt(1)}$~months), a linear rate of \textbf{\VAR{summary.sea_level_trend.trend_mm_yr | fmt(2)} $\pm$ \VAR{summary.sea_level_trend.trend_ci95_mm_yr | fmt(2)}~mm/yr} is estimated (95\% CI, \BLOCK{if summary.sea_level_trend.is_significant}statistically significant with $p < 0.05$\BLOCK{else}not statistically significant with $p = \VAR{summary.sea_level_trend.p_value | fmt(3)}$\BLOCK{endif}), shown in Figure~\ref{fig:nivel_mar_serie}. As a robust check against outliers, the non-parametric Theil--Sen estimator applied to deseasonalized monthly means yields \VAR{summary.sea_level_trend.theil_sen_mm_yr | fmt(2)}~mm/yr (95\% CI: [\VAR{summary.sea_level_trend.theil_sen_ci95_low_mm_yr | fmt(2)}, \VAR{summary.sea_level_trend.theil_sen_ci95_high_mm_yr | fmt(2)}]~mm/yr).
+\BLOCK{if not summary.sea_level_trend.is_long_term}
+\textit{Methodological note:} Because the analyzed window is shorter than 20~years, the estimated slope mainly reflects interannual climate variability over the selected period and should not be interpreted as a long-term secular sea-level rate.
+\BLOCK{endif}
+
+Variance decomposition indicates that the linear trend explains \VAR{summary.sea_level_trend.variance_pct.trend | fmt(1)}\% of total variability, the seasonal cycle \VAR{summary.sea_level_trend.variance_pct.seasonal | fmt(1)}\%, and mesoscale residual fluctuations \VAR{summary.sea_level_trend.variance_pct.residual | fmt(1)}\%. In the monthly seasonal cycle (Figure~\ref{fig:nivel_mar_estacional}, mean amplitude of \VAR{summary.sea_level_trend.seasonal_amplitude_m | fmt(3)}~m), the highest mean levels occur in \textbf{\VAR{summary.sea_level_trend.peak_month_name | tr_month}} and the lowest in \textbf{\VAR{summary.sea_level_trend.trough_month_name | tr_month}}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.nivel_mar_serie}}
+    \caption{Daily sea-level anomaly (SLA) time series, 12-month moving average, and deseasonalized linear trend.}
+    \label{fig:nivel_mar_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.nivel_mar_estacional}}
+    \caption{Monthly seasonal sea-level cycle (mean, $P_{25}$--$P_{75}$ interquartile range, $P_5$--$P_{95}$ envelope, and annual/semi-annual harmonic fit).}
+    \label{fig:nivel_mar_estacional}
+\end{figure}
+
+\section{Consolidated Extreme Value Summary}
+Table~\ref{tab:periodos_retorno} summarizes the extreme return levels estimated via the POT-GPD method for wind, waves, and surface currents across the evaluated return periods.
+
+\input{\VAR{tables.periodos_retorno}}

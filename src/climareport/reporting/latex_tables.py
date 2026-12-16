@@ -57,9 +57,10 @@ def dataframe_to_heatmap_tex(
     vmax = float(np.nanmax(interior)) if interior.size and np.nanmax(interior) > 0 else 1.0
 
     col_spec = "l" + "r" * len(df.columns)
-    headers = [f"\\textbf{{{escape_latex(index_header)}}}"] + [
+    headers = [f"\\textbf{{{index_header}}}"] + [
         f"\\textbf{{{escape_latex(c)}}}" for c in df.columns
-    ]
+        ]
+
 
     lines = [
         r"\begin{table}[H]",

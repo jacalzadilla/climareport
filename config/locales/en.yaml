@@ -1,0 +1,178 @@
+# climareport locale file (en - English)
+code: "en"
+name: "English"
+latex:
+  babel_options: "english"
+  hemisphere_n: "N"
+  hemisphere_s: "S"
+  hemisphere_e: "E"
+  hemisphere_w: "W"
+compass_16: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+months_full: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+months_abbr: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+months_initial: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+seasons: ["Dec-Feb", "Mar-May", "Jun-Aug", "Sep-Nov"]
+vars:
+  wind_speed: "10 m Wind Speed (m/s)"
+  wind_dir: "Wind Direction (°)"
+  wave_hs: "Significant Wave Height Hs (m)"
+  wave_hs_math: '$H_s$ (m)'
+  wave_tp: "Peak Period Tp (s)"
+  wave_tp_math: '$T_p$ (s)'
+  wave_dp: "Mean Wave Direction Dp (°)"
+  wave_dp_math: '$D_p$ (°)'
+  current_speed: "Surface Current Speed (m/s)"
+  current_dir: "Current Direction (°)"
+  sea_level_sla: "Sea Level Anomaly SLA (m)"
+cols:
+  variable: "Variable"
+  parameter: "Parameter"
+  count: "N"
+  valid_pct: "Valid (%)"
+  mean: "Mean"
+  std: "Std. Dev."
+  min: "Min."
+  median: "Median"
+  max: "Max."
+  month: "Month"
+  threshold: "Threshold"
+  year: "Year"
+  total: "Total"
+  location: "Site"
+  latitude: "Latitude (°)"
+  longitude: "Longitude (°)"
+  dataset: "Dataset"
+  resolution: "Resolution"
+  period: "Coverage"
+  doi: "DOI"
+  distance_km: "Distance to Node (km)"
+  return_period: "Return Period (years)"
+  wind_rp: "Wind (m/s)"
+  wave_rp: '$H_s$ (m)'
+  current_rp: "Current (m/s)"
+  ci_95: "95% CI"
+  direction_class: "Direction / Class"
+sheets:
+  readme: "ReadMe"
+  summary_describe: "Statistical Summary"
+  sources: "Data Sources"
+  monthly_wind: "Monthly Wind"
+  monthly_wave: "Monthly Wave"
+  monthly_current: "Monthly Currents"
+  monthly_sea_level: "Monthly Sea Level"
+  dir_wind: "Dir Wind"
+  dir_wave: "Dir Wave"
+  dir_current: "Dir Currents"
+  hs_tp: "Hs-Tp"
+  workability: "Workability"
+  return_periods: "Return Periods"
+distributions:
+  Weibull: "Weibull"
+  Log-Normal: "Log-Normal"
+  Normal: "Normal"
+  Gumbel: "Gumbel"
+hs_tp_models:
+  power: "Power-law"
+  shifted_power: "Shifted power-law"
+  logarithmic: "Logarithmic"
+  damped_exp: "Damped exponential"
+  poly2: "Quadratic polynomial"
+plots:
+  date: "Date"
+  month: "Month"
+  probability_non_exceedance: "Non-exceedance probability"
+  prob_density: "Probability density"
+  cum_prob: "Cumulative probability"
+  return_period_years: "Return period (years)"
+  annual: "Annual"
+  empirical_data: "Empirical data"
+  prob_paper_title: "Probability paper ({dist})"
+  pot_empirical: "Empirical events (POT)"
+  pot_fit: "GPD fit"
+  pot_ci95: "95% CI (bootstrap)"
+  map_title_point: "Analysis reference point — {site}"
+  map_title_nodes: "Extraction nodes location — {site}"
+  sl_daily: "Daily anomaly (SLA)"
+  sl_rolling_12m: "12-month moving average"
+  sl_trend_label: "Deseasonalized trend: {trend:+.2f} ± {ci:.2f} mm/yr ({sig})"
+  sl_sig_yes: "p < 0.05"
+  sl_sig_no: "p = {p:.2f} (n.s.)"
+  sl_seasonal_title: "Monthly seasonal sea-level cycle (detrended)"
+  sl_env_p5_p95: "P5–P95 envelope"
+  sl_iqr_p25_p75: "Interquartile range (P25–P75)"
+  sl_monthly_mean: "Monthly mean"
+  sl_harmonic: "Harmonic fit (annual + semi-annual)"
+  cmems_credit: "Data: E.U. Copernicus Marine Service (CMEMS)"
+tables:
+  point_caption: "Coordinates of the marine climate analysis point."
+  sources_caption: "CMEMS data sources, resolution, and distance to the extracted ocean node."
+  describe_caption: "Descriptive statistical summary of the analyzed variables."
+  wind_dir_caption: 'Directional frequency distribution of 10 m wind speed (\%).'
+  wave_dir_caption: 'Directional frequency distribution of significant wave height $H_s$ (\%).'
+  current_dir_caption: 'Directional frequency distribution of surface current speed (\%).'
+  hs_tp_caption: 'Joint frequency distribution of $H_s$ and $T_p$ (\%).'
+  hs_tp_index_header: '$T_p$ (s) / $H_s$ (m)'
+  workability_caption: 'Monthly and annual percentage of time below significant wave height $H_s$ thresholds (\%).'
+  monthly_wind_caption: "Monthly statistics of 10 m wind speed (m/s)."
+  monthly_wave_caption: 'Monthly statistics of significant wave height $H_s$ (m).'
+  monthly_current_caption: "Monthly statistics of surface current speed (m/s)."
+  return_periods_caption: "Summary of POT-GPD extreme return levels across return periods."
+readme:
+  engine_title: "climareport — Marine Climate Characterization Tables"
+  site_label: "Site"
+  coords_label: "Coordinates"
+  period_label: "Analyzed period"
+  generated_label: "Generation date"
+  credit_line: "Data source: E.U. Copernicus Marine Service (CMEMS)."
+  licence_line: "CMEMS licence: https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
+  disclaimer_line: "Results rely on global reanalysis and satellite altimetry products and are intended for preliminary assessment."
+  keep_attribution: "Please retain CMEMS attribution when sharing or republishing these tables."
+report:
+  title: "Marine Climate Characterization"
+  study_site_label: "Study site"
+  subtitle_engine: 'Automated report generated with \texttt{climareport}'
+  analyzed_period_label: "Analyzed period:"
+  generated_on_label: "Generated on"
+  to_word: "to"
+  years_unit: "years"
+  months_unit: "months"
+  mm_per_year: "mm/yr"
+  sec_executive: "Executive Summary and Key Statistics"
+  sec_location: "Location, Data Sources, and Methodology"
+  sec_validity: "Validity, Limitations, and Scope"
+  sec_wind: "Wind Regime"
+  sec_wave: "Wave Regime"
+  sec_current: "Surface Current Regime"
+  sec_sea_level: "Sea Level and Long-Term Trend"
+  sec_extremes: "Consolidated Extreme Value Summary"
+  sec_attribution: "Attribution and Disclaimer"
+  sec_references: "References"
+  sig_true: 'statistically significant with $p < 0.05$'
+  sig_false: 'not statistically significant with $p = {p}$'
+  short_series_note_title: "Methodological note:"
+  short_series_note_body: "Because the analyzed record is shorter than 20 years, the estimated slope primarily reflects interannual climate variability over the selected window and should not be interpreted as a secular long-term sea-level trend."
+  fig_map_caption: "Geographic location of the marine climate analysis point."
+  fig_wind_series_caption: "Time series of 10 m wind speed and direction."
+  fig_wind_roses_caption: "Annual and seasonal wind roses."
+  fig_wind_dist_caption: "Wind speed distribution: (a) histogram, (b) cumulative probability, and (c) probability paper for the best-fit distribution ({dist})."
+  fig_wind_pot_caption: 'POT-GPD extreme value fit and 95\% confidence intervals for wind speed.'
+  fig_wave_series_caption: 'Time series of significant wave height ($H_s$), peak period ($T_p$), and mean wave direction ($D_p$).'
+  fig_wave_roses_caption: "Annual and seasonal wave roses."
+  fig_wave_dist_caption: 'Distribution of $H_s$: (a) histogram, (b) cumulative probability, and (c) probability paper for the best-fit distribution ({dist}).'
+  fig_wave_hs_tp_caption: 'Joint density of $H_s$ versus $T_p$ and best-fit functional curve.'
+  fig_wave_pot_caption: 'POT-GPD extreme value fit and 95\% confidence intervals for $H_s$.'
+  fig_current_series_caption: "Time series of surface current speed and direction."
+  fig_current_roses_caption: "Annual and seasonal surface current roses."
+  fig_current_dist_caption: "Histogram and cumulative probability function of surface current speed."
+  fig_current_pot_caption: 'POT-GPD extreme value fit and 95\% confidence intervals for surface currents.'
+  fig_sl_series_caption: "Daily sea-level anomaly (SLA) time series, 12-month moving average, and deseasonalized linear trend."
+  fig_sl_seasonal_caption: 'Monthly seasonal sea-level cycle (mean, $P_{25}$--$P_{75}$ interquartile range, $P_5$--$P_{95}$ envelope, and annual/semi-annual harmonic fit).'
+  disclaimer_cmems: "This report was prepared using datasets from the E.U. Copernicus Marine Service (CMEMS). The original data providers bear no liability for interpretations or downstream uses of this document."
+  disclaimer_scope: "The analyzed time series represent the nearest ocean grid node from global reanalysis and altimetry products and do not include local shallow-water wave transformation, astronomical tides, or hourly storm surge. This report provides a baseline characterization and does not substitute in situ measurement campaigns or detailed design engineering."
+  folio_label: "Report ID:"
+  version_label: "Version:"
+  page_label: "Page"
+  cmems_attribution_block: "Generated using E.U. Copernicus Marine Service (CMEMS) Information. Neither the European Commission nor Mercator Ocean International is responsible for any use that may be made of the information contained in this document."
+  cmems_products_heading: "CMEMS products used:"
+  licence_label: "CMEMS data licence:"
+  disclaimer_heading: "Technical scope and disclaimer:"

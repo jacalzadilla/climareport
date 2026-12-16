@@ -13,3 +13,5 @@ data/raw/
 data/static/
 outputs/
 *.nc
+
+data/reports_registry.sqlite*

@@ -1,0 +1,178 @@
+# climareport locale file (es - Español)
+code: "es"
+name: "Español"
+latex:
+  babel_options: "spanish,es-tabla,es-noshorthands"
+  hemisphere_n: "N"
+  hemisphere_s: "S"
+  hemisphere_e: "E"
+  hemisphere_w: "O"
+compass_16: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"]
+months_full: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+months_abbr: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+months_initial: ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+seasons: ["Dic-Feb", "Mar-May", "Jun-Ago", "Sep-Nov"]
+vars:
+  wind_speed: "Velocidad del viento a 10 m (m/s)"
+  wind_dir: "Dirección del viento (°)"
+  wave_hs: "Altura significante Hs (m)"
+  wave_hs_math: '$H_s$ (m)'
+  wave_tp: "Periodo pico Tp (s)"
+  wave_tp_math: '$T_p$ (s)'
+  wave_dp: "Dirección media Dp (°)"
+  wave_dp_math: '$D_p$ (°)'
+  current_speed: "Velocidad de corriente superficial (m/s)"
+  current_dir: "Dirección de corriente (°)"
+  sea_level_sla: "Anomalía del nivel del mar SLA (m)"
+cols:
+  variable: "Variable"
+  parameter: "Parámetro"
+  count: "N"
+  valid_pct: "Válidos (%)"
+  mean: "Media"
+  std: "Desv. est."
+  min: "Mín."
+  median: "Mediana"
+  max: "Máx."
+  month: "Mes"
+  threshold: "Umbral"
+  year: "Año"
+  total: "Total"
+  location: "Localidad"
+  latitude: "Latitud (°)"
+  longitude: "Longitud (°)"
+  dataset: "Conjunto de datos"
+  resolution: "Resolución"
+  period: "Cobertura"
+  doi: "DOI"
+  distance_km: "Distancia al nodo (km)"
+  return_period: "Periodo de retorno (años)"
+  wind_rp: "Viento (m/s)"
+  wave_rp: '$H_s$ (m)'
+  current_rp: "Corriente (m/s)"
+  ci_95: "IC 95%"
+  direction_class: "Dirección / Clase"
+sheets:
+  readme: "Léame"
+  summary_describe: "Resumen Estadístico"
+  sources: "Fuentes"
+  monthly_wind: "Mensual Viento"
+  monthly_wave: "Mensual Oleaje"
+  monthly_current: "Mensual Corrientes"
+  monthly_sea_level: "Mensual Nivel del Mar"
+  dir_wind: "Dir Viento"
+  dir_wave: "Dir Oleaje"
+  dir_current: "Dir Corrientes"
+  hs_tp: "Hs-Tp"
+  workability: "Operatividad"
+  return_periods: "Periodos Retorno"
+distributions:
+  Weibull: "Weibull"
+  Log-Normal: "Log-Normal"
+  Normal: "Normal"
+  Gumbel: "Gumbel"
+hs_tp_models:
+  power: "Potencial"
+  shifted_power: "Potencial desplazada"
+  logarithmic: "Logarítmica"
+  damped_exp: "Exponencial amortiguada"
+  poly2: "Polinómica (grado 2)"
+plots:
+  date: "Fecha"
+  month: "Mes"
+  probability_non_exceedance: "Probabilidad de no excedencia"
+  prob_density: "Densidad de probabilidad"
+  cum_prob: "Probabilidad acumulada"
+  return_period_years: "Periodo de retorno (años)"
+  annual: "Anual"
+  empirical_data: "Datos empíricos"
+  prob_paper_title: "Papel probabilístico ({dist})"
+  pot_empirical: "Eventos empíricos (POT)"
+  pot_fit: "Ajuste GPD"
+  pot_ci95: "IC 95% (bootstrap)"
+  map_title_point: "Ubicación del punto de análisis — {site}"
+  map_title_nodes: "Ubicación de nodos de extracción — {site}"
+  sl_daily: "Anomalía diaria (SLA)"
+  sl_rolling_12m: "Media móvil 12 meses"
+  sl_trend_label: "Tendencia desest.: {trend:+.2f} ± {ci:.2f} mm/año ({sig})"
+  sl_sig_yes: "p < 0.05"
+  sl_sig_no: "p = {p:.2f} (n.s.)"
+  sl_seasonal_title: "Ciclo estacional mensual del nivel del mar (sin tendencia)"
+  sl_env_p5_p95: "Envolvente P5–P95"
+  sl_iqr_p25_p75: "Rango intercuartílico (P25–P75)"
+  sl_monthly_mean: "Media mensual"
+  sl_harmonic: "Ajuste armónico (anual + semianual)"
+  cmems_credit: "Datos: E.U. Copernicus Marine Service (CMEMS)"
+tables:
+  point_caption: "Coordenadas del punto de análisis climático."
+  sources_caption: "Fuentes de datos CMEMS, resolución y distancia al nodo oceánico extraído."
+  describe_caption: "Resumen estadístico descriptivo de las variables analizadas."
+  wind_dir_caption: 'Frecuencia porcentual direccional de la velocidad del viento (\%).'
+  wave_dir_caption: 'Frecuencia porcentual direccional de la altura de ola significante $H_s$ (\%).'
+  current_dir_caption: 'Frecuencia porcentual direccional de la velocidad de corrientes superficiales (\%).'
+  hs_tp_caption: 'Distribución porcentual conjunta de $H_s$ y $T_p$ (\%).'
+  hs_tp_index_header: '$T_p$ (s) / $H_s$ (m)'
+  workability_caption: 'Porcentaje del tiempo mensual y anual por debajo de umbrales de altura de ola $H_s$ (\%).'
+  monthly_wind_caption: "Estadísticos mensuales de velocidad del viento a 10 m (m/s)."
+  monthly_wave_caption: 'Estadísticos mensuales de altura de ola significante $H_s$ (m).'
+  monthly_current_caption: "Estadísticos mensuales de velocidad de corriente superficial (m/s)."
+  return_periods_caption: "Resumen de valores extremos estimados mediante POT-GPD por periodo de retorno."
+readme:
+  engine_title: "climareport — Tablas de Caracterización Climática Marina"
+  site_label: "Sitio"
+  coords_label: "Coordenadas"
+  period_label: "Periodo analizado"
+  generated_label: "Fecha de generación"
+  credit_line: "Fuente de datos: E.U. Copernicus Marine Service (CMEMS)."
+  licence_line: "Licencia CMEMS: https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
+  disclaimer_line: "Los resultados se basan en productos globales de reanálisis y altimetría satelital y tienen carácter orientativo."
+  keep_attribution: "Conserve la atribución de CMEMS al reutilizar o difundir estas tablas."
+report:
+  title: "Caracterización del clima marítimo"
+  study_site_label: "Sitio de estudio"
+  subtitle_engine: 'Reporte automatizado con \texttt{climareport}'
+  analyzed_period_label: "Periodo analizado:"
+  generated_on_label: "Generado el"
+  to_word: "a"
+  years_unit: "años"
+  months_unit: "meses"
+  mm_per_year: "mm/año"
+  sec_executive: "Resumen ejecutivo y estadísticos principales"
+  sec_location: "Ubicación, fuentes de información y metodología"
+  sec_validity: "Validez, limitaciones y alcance"
+  sec_wind: "Régimen de viento"
+  sec_wave: "Régimen de oleaje"
+  sec_current: "Régimen de corrientes superficiales"
+  sec_sea_level: "Nivel del mar y tendencia"
+  sec_extremes: "Resumen consolidado de valores extremos"
+  sec_attribution: "Atribución y descargo de responsabilidad"
+  sec_references: "Referencias"
+  sig_true: 'estadísticamente significativa con $p < 0.05$'
+  sig_false: 'no estadísticamente significativa con $p = {p}$'
+  short_series_note_title: "Nota metodológica:"
+  short_series_note_body: "Dado que la ventana analizada es inferior a 20 años, la pendiente estimada refleja principalmente variabilidad climática e interanual del periodo seleccionado y no debe interpretarse como una tasa climática secular de largo plazo."
+  fig_map_caption: "Ubicación geográfica del punto de análisis climático."
+  fig_wind_series_caption: "Serie temporal de velocidad y dirección del viento."
+  fig_wind_roses_caption: "Rosas de viento anual y estacionales."
+  fig_wind_dist_caption: "Distribución de la velocidad del viento: (a) histograma, (b) probabilidad acumulada y (c) papel probabilístico de la distribución de mejor ajuste ({dist})."
+  fig_wind_pot_caption: 'Ajuste extremal POT-GPD e intervalos de confianza al 95\% para la velocidad del viento.'
+  fig_wave_series_caption: 'Serie temporal de altura de ola significante ($H_s$), periodo pico ($T_p$) y dirección media ($D_p$).'
+  fig_wave_roses_caption: "Rosas de oleaje anual y estacionales."
+  fig_wave_dist_caption: 'Distribución de $H_s$: (a) histograma, (b) probabilidad acumulada y (c) papel probabilístico de la distribución de mejor ajuste ({dist}).'
+  fig_wave_hs_tp_caption: 'Densidad conjunta de $H_s$ frente a $T_p$ y curva de mejor ajuste.'
+  fig_wave_pot_caption: 'Ajuste extremal POT-GPD e intervalos de confianza al 95\% para $H_s$.'
+  fig_current_series_caption: "Serie temporal de velocidad y dirección de las corrientes superficiales."
+  fig_current_roses_caption: "Rosas de corrientes superficiales anual y estacionales."
+  fig_current_dist_caption: "Histograma y función de probabilidad acumulada de la velocidad de la corriente superficial."
+  fig_current_pot_caption: 'Ajuste extremal POT-GPD e intervalos de confianza al 95\% para las corrientes superficiales.'
+  fig_sl_series_caption: "Serie temporal diaria de anomalía del nivel del mar (SLA), media móvil de 12 meses y tendencia lineal desestacionalizada."
+  fig_sl_seasonal_caption: 'Ciclo estacional mensual del nivel del mar (media, rango intercuartílico $P_{25}$--$P_{75}$, envolvente $P_5$--$P_{95}$ y ajuste armónico anual/semianual).'
+  disclaimer_cmems: "Informe elaborado a partir de conjuntos de datos del E.U. Copernicus Marine Service (CMEMS). Los proveedores originales no asumen responsabilidad por las interpretaciones o usos derivados de este documento."
+  disclaimer_scope: "Las series analizadas corresponden al nodo oceánico más cercano en productos globales de reanálisis y altimetría, por lo que no incorporan propagación local en aguas someras, marea astronómica ni marea de tormenta horaria. Este reporte sirve como caracterización base y no reemplaza campañas de medición en campo ni estudios de ingeniería de detalle."
+  folio_label: "Folio:"
+  version_label: "Versión:"
+  page_label: "Pág."
+  cmems_attribution_block: "Generado utilizando información del E.U. Copernicus Marine Service (CMEMS). Ni la Comisión Europea ni Mercator Ocean International asumen responsabilidad alguna por el uso que pueda hacerse de la información contenida en este documento."
+  cmems_products_heading: "Productos CMEMS empleados:"
+  licence_label: "Licencia de datos CMEMS:"
+  disclaimer_heading: "Alcance técnico y descargo de responsabilidad:"

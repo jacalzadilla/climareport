@@ -1,0 +1,176 @@
+\section{Ubicación, fuentes de información y metodología}
+El clima marítimo de \textbf{\VAR{summary.metadata.site_name | tex}} (Figura~\ref{fig:mapa_ubicacion}) se caracterizó a partir de las principales variables que controlan la dinámica costera: viento, oleaje, corrientes superficiales y nivel del mar. Para ello se emplearon productos del \textit{Copernicus Marine Environment Monitoring Service} (CMEMS), los cuales integran observaciones satelitales, mediciones \textit{in situ} y modelos numéricos con asimilación de datos. El punto de referencia se localizó en las coordenadas (\VAR{summary.metadata.target_lat | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lat >= 0}N\BLOCK{else}S\BLOCK{endif}, \VAR{summary.metadata.target_lon | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lon >= 0}E\BLOCK{else}O\BLOCK{endif}), resumidas en la Tabla~\ref{tab:nodos_extraccion}. El periodo analizado abarcó del \VAR{summary.metadata.requested_start} al \VAR{summary.metadata.requested_end} (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~años), capturando la variabilidad estacional e interanual de la región.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.mapa_ubicacion}}
+    \caption{Ubicación geográfica del punto de análisis climático.}
+    \label{fig:mapa_ubicacion}
+\end{figure}
+
+\input{\VAR{tables.nodos_extraccion}}
+
+Para el viento, el oleaje y las corrientes superficiales se evaluaron las series temporales, los diagramas de frecuencia direccional (rosas anuales y estacionales) y los regímenes medio y extremal. El régimen medio se analizó mediante histogramas de frecuencia, funciones de distribución acumulada y, para el viento y el oleaje, el ajuste comparativo de cuatro distribuciones teóricas (Weibull, Normal, Log-Normal y Gumbel), seleccionando aquella con el mayor coeficiente de determinación ($R^2$).
+
+El régimen extremal escalar se estimó mediante la metodología de picos sobre umbral (\textit{Peaks Over Threshold}, POT), seleccionando eventos independientes separados temporalmente por encima de un umbral alto predefinido para cada variable. Las excedencias resultantes se ajustaron a una Distribución de Pareto Generalizada (\textit{Generalized Pareto Distribution}, GPD) con intervalos de confianza al 95\% obtenidos mediante remuestreo \textit{bootstrap}. Finalmente, para el nivel del mar se evaluaron su ciclo estacional mensual, la descomposición de varianza y la tendencia lineal desestacionalizada.
+
+\clearpage
+\section{Régimen de viento}
+La caracterización del viento superficial se realizó con el producto \textit{Global Ocean -- Level 4 Sea Surface Wind and Stress Fields} (\texttt{WIND\_GLO\_PHY\_L4\_MY\_012\_006}) del CMEMS, que provee campos horarios de viento con una resolución espacial de 0.25$^\circ$ y 0.125$^\circ$. Este conjunto combina observaciones de dispersómetros con el reanálisis ERA5 del Centro Europeo de Predicción a Medio Plazo (ECMWF) para corregir sesgos persistentes en los campos horarios de viento.
+
+La serie temporal de velocidad y dirección del viento para todo el periodo se presenta en la Figura~\ref{fig:viento_serie}. La Figura~\ref{fig:viento_rosas} muestra las rosas de viento anual y estacionales, y la Tabla~\ref{tab:viento_dir} detalla la distribución porcentual por sectores direccionales e intervalos de velocidad. A escala anual, la dirección predominante proviene del sector \textbf{\VAR{summary.directional.wind.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.wind.dominant_sector_deg | fmt(1)}$^\circ$), concentrando el \VAR{summary.directional.wind.dominant_sector_pct | fmt(2)}\% de las observaciones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.viento_serie}}
+    \caption{Serie temporal de velocidad y dirección del viento.}
+    \label{fig:viento_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_rosas}}
+    \caption{Rosas de viento anual y estacionales.}
+    \label{fig:viento_rosas}
+\end{figure}
+
+\input{\VAR{tables.viento_direccional}}
+
+En el régimen medio (Figura~\ref{fig:viento_dist}), la velocidad del viento presenta una media de \VAR{summary.distributions.wind.mean | fmt(2)}~m/s (desviación estándar de \VAR{summary.distributions.wind.std | fmt(2)}~m/s), una mediana de \VAR{summary.distributions.wind.percentiles['50.0'] | fmt(2)}~m/s, un percentil 75\% de \VAR{summary.distributions.wind.percentiles['75.0'] | fmt(2)}~m/s y un percentil 99\% de \VAR{summary.distributions.wind.percentiles['99.0'] | fmt(2)}~m/s. Entre las distribuciones candidatas, el mejor ajuste corresponde a \textbf{\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wind.best_fit.r2_pct | fmt(2)}\%$), representado en el papel probabilístico de la Figura~\ref{fig:viento_dist}c.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_dist}}
+    \caption{Distribución de la velocidad del viento: (a) histograma, (b) probabilidad acumulada y (c) papel probabilístico de la distribución de mejor ajuste (\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}).}
+    \label{fig:viento_dist}
+\end{figure}
+
+Para el análisis extremal POT-GPD se aplicó un umbral correspondiente al percentil 99.9\% ($u = \VAR{summary.extremes_pot_gpd.wind.threshold | fmt(2)}$~m/s), identificándose \VAR{summary.extremes_pot_gpd.wind.n_events} eventos independientes (Figura~\ref{fig:viento_pot}). Se estiman velocidades extremas de \VAR{summary.extremes_pot_gpd.wind.return_levels['50'].value | fmt(2)}~m/s para un periodo de retorno de 50~años y de \VAR{summary.extremes_pot_gpd.wind.return_levels['100'].value | fmt(2)}~m/s para 100~años. Cabe señalar que los productos de reanálisis atmosférico tienden a subestimar las intensidades asociadas a ciclones tropicales, por lo que estos valores pueden resultar conservadores frente a huracanes intensos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.viento_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para la velocidad del viento.}
+    \label{fig:viento_pot}
+\end{figure}
+
+\clearpage
+\section{Régimen de oleaje}
+El oleaje se caracterizó mediante el reanálisis global WAVERYS del CMEMS, que ofrece series 3-horarias de altura de ola significante ($H_s$), periodo pico ($T_p$) y dirección media ($D_p$) sobre una malla regular de 0.2$^\circ$ desde 1980 hasta la actualidad. El producto deriva del modelo espectral de tercera generación MFWAM, incorpora el efecto de las corrientes oceánicas de GLORYS12 y asimila observaciones altimétricas de $H_s$ así como espectros direccionales de radar SAR de Sentinel-1 a partir de 2017 (Law-Chune et al., 2021).
+
+La serie temporal de $H_s$, $T_p$ y $D_p$ frente a \textbf{\VAR{summary.metadata.site_name | tex}} se muestra en la Figura~\ref{fig:oleaje_serie}. Las rosas de oleaje anual y estacionales se presentan en la Figura~\ref{fig:oleaje_rosas} y sus frecuencias direccionales en la Tabla~\ref{tab:oleaje_dir}. En el cómputo anual, el oleaje incide predominantemente desde el sector \textbf{\VAR{summary.directional.wave.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.wave.dominant_sector_deg | fmt(1)}$^\circ$), concentrando el \VAR{summary.directional.wave.dominant_sector_pct | fmt(2)}\% de los registros.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.oleaje_serie}}
+    \caption{Serie temporal de altura de ola significante ($H_s$), periodo pico ($T_p$) y dirección media ($D_p$).}
+    \label{fig:oleaje_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_rosas}}
+    \caption{Rosas de oleaje anual y estacionales.}
+    \label{fig:oleaje_rosas}
+\end{figure}
+
+\input{\VAR{tables.oleaje_direccional}}
+
+Respecto al régimen medio de $H_s$ (Figura~\ref{fig:oleaje_dist}), el valor promedio es de \VAR{summary.distributions.wave.mean | fmt(2)}~m (mediana de \VAR{summary.distributions.wave.percentiles['50.0'] | fmt(2)}~m y percentil 99\% de \VAR{summary.distributions.wave.percentiles['99.0'] | fmt(2)}~m), manteniéndose por debajo de \VAR{summary.distributions.wave.percentiles['75.0'] | fmt(2)}~m el 75\% del tiempo. La distribución teórica con mejor ajuste es \textbf{\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wave.best_fit.r2_pct | fmt(2)}\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_dist}}
+    \caption{Distribución de $H_s$: (a) histograma, (b) probabilidad acumulada y (c) papel probabilístico de la distribución de mejor ajuste (\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}).}
+    \label{fig:oleaje_dist}
+\end{figure}
+
+La distribución conjunta de $H_s$ frente a $T_p$ se presenta en la Figura~\ref{fig:oleaje_hs_tp} y se cuantifica en la Tabla~\ref{tab:oleaje_hs_tp}. El estado de mar modal se ubica en torno a $H_s \approx \VAR{summary.wave_joint_hs_tp.mode_hs_m | fmt(2)}$~m y $T_p \approx \VAR{summary.wave_joint_hs_tp.mode_tp_s | fmt(1)}$~s, con una frecuencia de ocurrencia del \VAR{summary.wave_joint_hs_tp.mode_pct | fmt(2)}\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\VAR{figures.oleaje_hs_tp}}
+    \caption{Densidad conjunta de $H_s$ frente a $T_p$ y curva de ajuste.}
+    \label{fig:oleaje_hs_tp}
+\end{figure}
+
+\input{\VAR{tables.oleaje_hs_tp}}
+
+En el régimen extremal POT-GPD (Figura~\ref{fig:oleaje_pot}), utilizando el percentil 99.9\% como umbral ($H_{s99.9} = \VAR{summary.extremes_pot_gpd.wave.threshold | fmt(2)}$~m, \VAR{summary.extremes_pot_gpd.wave.n_events} eventos independientes), la altura significante alcanza \VAR{summary.extremes_pot_gpd.wave.return_levels['50'].value | fmt(2)}~m para un periodo de retorno de 50~años y \VAR{summary.extremes_pot_gpd.wave.return_levels['100'].value | fmt(2)}~m para 100~años.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.oleaje_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para $H_s$.}
+    \label{fig:oleaje_pot}
+\end{figure}
+
+\clearpage
+\section{Régimen de corrientes superficiales}
+Las corrientes superficiales se obtuvieron del reanálisis oceánico global GLORYS12V1 del CMEMS, el cual cubre el periodo altimétrico desde 1993 con una resolución horizontal de 1/12$^\circ$ (aproximadamente 8~km), 50 niveles verticales y promedios diarios. El sistema se basa en la plataforma numérica NEMO forzada en superficie por los reanálisis atmosféricos del ECMWF y asimila observaciones altimétricas, temperatura superficial del mar satelital y perfiles \textit{in situ} mediante un filtro de Kalman de orden reducido complementado con un esquema 3D-VAR (Lellouche et al., 2018). Para este estudio se extrajo la capa superficial del modelo.
+
+La Figura~\ref{fig:corriente_serie} muestra la serie temporal de velocidad y dirección de las corrientes superficiales. Las rosas anual y estacionales se presentan en la Figura~\ref{fig:corriente_rosas} y sus frecuencias direccionales en la Tabla~\ref{tab:corriente_dir}. El flujo se dirige principalmente hacia el sector \textbf{\VAR{summary.directional.current.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.current.dominant_sector_deg | fmt(1)}$^\circ$), concentrando el \VAR{summary.directional.current.dominant_sector_pct | fmt(2)}\% de las observaciones.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.corriente_serie}}
+    \caption{Serie temporal de velocidad y dirección de las corrientes superficiales.}
+    \label{fig:corriente_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_rosas}}
+    \caption{Rosas de corrientes superficiales anual y estacionales.}
+    \label{fig:corriente_rosas}
+\end{figure}
+
+\input{\VAR{tables.corriente_direccional}}
+
+En el régimen medio para el periodo analizado (Figura~\ref{fig:corriente_dist}), las corrientes superficiales exhiben una velocidad media de \VAR{summary.distributions.current.mean | fmt(2)}~m/s (mediana de \VAR{summary.distributions.current.percentiles['50.0'] | fmt(2)}~m/s y percentil 99\% de \VAR{summary.distributions.current.percentiles['99.0'] | fmt(2)}~m/s), siendo inferiores a \VAR{summary.distributions.current.percentiles['75.0'] | fmt(2)}~m/s el 75\% del tiempo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_dist}}
+    \caption{Histograma y función de probabilidad acumulada de la velocidad de la corriente superficial.}
+    \label{fig:corriente_dist}
+\end{figure}
+
+El régimen extremal POT-GPD se evaluó con un umbral correspondiente al percentil 99.5\% ($u = \VAR{summary.extremes_pot_gpd.current.threshold | fmt(2)}$~m/s, \VAR{summary.extremes_pot_gpd.current.n_events} eventos independientes; Figura~\ref{fig:corriente_pot}). Se estiman velocidades de \VAR{summary.extremes_pot_gpd.current.return_levels['1'].value | fmt(2)}~m/s para un periodo de retorno de 1~año y de \VAR{summary.extremes_pot_gpd.current.return_levels['100'].value | fmt(2)}~m/s para 100~años.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.corriente_pot}}
+    \caption{Ajuste extremal POT-GPD e intervalos de confianza al 95\% para las corrientes superficiales.}
+    \label{fig:corriente_pot}
+\end{figure}
+
+\clearpage
+\section{Nivel del mar y tendencia}
+El análisis del nivel del mar se realizó sobre las anomalías diarias de altura de superficie libre (\texttt{sla}) de altimetría satelital DUACS, las cuales excluyen la marea astronómica y representan la variabilidad submareal, estacional e interanual (sin incluir marea de tormenta horaria ni sobreelevación por oleaje). En el periodo analizado (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~años), el nivel del mar exhibe un rango robusto ($P_{99} - P_1$) de \VAR{summary.sea_level_trend.range_p99_p1_m | fmt(3)}~m, con una anomalía máxima de \VAR{summary.sea_level_trend.max_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.max_date}) y mínima de \VAR{summary.sea_level_trend.min_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.min_date}).
+
+Mediante el modelo armónico desestacionalizado con corrección de grados de libertad efectivos por autocorrelación ($r_1 = \VAR{summary.sea_level_trend.r1_autocorr | fmt(2)}$, $N_{\text{eff}} = \VAR{summary.sea_level_trend.n_eff | fmt(1)}$~meses), se estima una tasa lineal de \textbf{\VAR{summary.sea_level_trend.trend_mm_yr | fmt(2)} $\pm$ \VAR{summary.sea_level_trend.trend_ci95_mm_yr | fmt(2)}~mm/año} (IC 95\%, \BLOCK{if summary.sea_level_trend.is_significant}estadísticamente significativa con $p < 0.05$\BLOCK{else}no estadísticamente significativa con $p = \VAR{summary.sea_level_trend.p_value | fmt(3)}$\BLOCK{endif}), mostrada en la Figura~\ref{fig:nivel_mar_serie}. Como verificación robusta frente a valores atípicos, el estimador no paramétrico de Theil--Sen sobre medias mensuales desestacionalizadas arroja \VAR{summary.sea_level_trend.theil_sen_mm_yr | fmt(2)}~mm/año (IC 95\%: [\VAR{summary.sea_level_trend.theil_sen_ci95_low_mm_yr | fmt(2)}, \VAR{summary.sea_level_trend.theil_sen_ci95_high_mm_yr | fmt(2)}]~mm/año).
+\BLOCK{if not summary.sea_level_trend.is_long_term}
+\textit{Nota metodológica:} Dado que la ventana analizada es inferior a 20~años, la pendiente estimada refleja principalmente variabilidad climática e interanual del periodo seleccionado y no debe interpretarse como una tasa climática secular de largo plazo.
+\BLOCK{endif}
+
+La descomposición de varianza indica que la tendencia lineal explica el \VAR{summary.sea_level_trend.variance_pct.trend | fmt(1)}\% de la variabilidad total, el ciclo estacional el \VAR{summary.sea_level_trend.variance_pct.seasonal | fmt(1)}\% y las fluctuaciones residuales de mesoescala el \VAR{summary.sea_level_trend.variance_pct.residual | fmt(1)}\%. En el ciclo estacional mensual (Figura~\ref{fig:nivel_mar_estacional}, amplitud media de \VAR{summary.sea_level_trend.seasonal_amplitude_m | fmt(3)}~m), los niveles medios más altos se presentan en \textbf{\VAR{summary.sea_level_trend.peak_month_name | tr_month}} y los más bajos en \textbf{\VAR{summary.sea_level_trend.trough_month_name | tr_month}}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.nivel_mar_serie}}
+    \caption{Serie temporal diaria de anomalía del nivel del mar (SLA), media móvil de 12 meses y tendencia lineal desestacionalizada.}
+    \label{fig:nivel_mar_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.nivel_mar_estacional}}
+    \caption{Ciclo estacional mensual del nivel del mar (media, rango intercuartílico $P_{25}$--$P_{75}$, envolvente $P_5$--$P_{95}$ y ajuste armónico anual/semianual).}
+    \label{fig:nivel_mar_estacional}
+\end{figure}
+
+\section{Resumen consolidado de valores extremos}
+La Tabla~\ref{tab:periodos_retorno} resume los niveles extremos estimados mediante el método POT-GPD para el viento, el oleaje y las corrientes superficiales en los distintos periodos de retorno evaluados.
+
+\input{\VAR{tables.periodos_retorno}}

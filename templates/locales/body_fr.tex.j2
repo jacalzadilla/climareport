@@ -1,0 +1,176 @@
+\section{Localisation, sources de données et méthodologie}
+Le climat maritime de \textbf{\VAR{summary.metadata.site_name | tex}} (Figure~\ref{fig:mapa_ubicacion}) a été caractérisé à partir des principales variables régissant la dynamique côtière : vent, houle, courants de surface et niveau marin. Pour cela, des produits du \textit{Copernicus Marine Environment Monitoring Service} (CMEMS) ont été utilisés, intégrant observations satellitaires, mesures \textit{in situ} et modèles numériques avec assimilation de données. Le point de référence a été localisé aux coordonnées (\VAR{summary.metadata.target_lat | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lat >= 0}N\BLOCK{else}S\BLOCK{endif}, \VAR{summary.metadata.target_lon | abs | fmt(3)}$^\circ$~\BLOCK{if summary.metadata.target_lon >= 0}E\BLOCK{else}O\BLOCK{endif}), résumées dans le Tableau~\ref{tab:nodos_extraccion}. La période analysée s'étend du \VAR{summary.metadata.requested_start} au \VAR{summary.metadata.requested_end} (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~ans), permettant de capter la variabilité saisonnière et interannuelle de la région.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.mapa_ubicacion}}
+    \caption{Localisation géographique du point d'analyse climatique.}
+    \label{fig:mapa_ubicacion}
+\end{figure}
+
+\input{\VAR{tables.nodos_extraccion}}
+
+Pour le vent, la houle et les courants de surface, les séries temporelles, les diagrammes de fréquence directionnelle (roses annuelle et saisonnières) ainsi que les régimes moyen et extrême ont été évalués. Le régime moyen a été analysé au moyen d'histogrammes de fréquence, de fonctions de répartition cumulée et, pour le vent et la houle, de l'ajustement comparatif de quatre lois théoriques (Weibull, Normale, Log-Normale et Gumbel), en retenant celle présentant le meilleur coefficient de détermination ($R^2$).
+
+Le régime extrême scalaire a été estimé selon la méthode des pics au-dessus d'un seuil (\textit{Peaks Over Threshold}, POT), en sélectionnant des événements indépendants séparés dans le temps au-delà d'un seuil élevé prédéfini pour chaque variable. Les dépassements obtenus ont été ajustés à une loi de Pareto généralisée (\textit{Generalized Pareto Distribution}, GPD) avec des intervalles de confiance à 95\% calculés par rééchantillonnage \textit{bootstrap}. Enfin, pour le niveau marin, le cycle saisonnier mensuel, la décomposition de variance et la tendance linéaire désaisonnalisée ont été évalués.
+
+\clearpage
+\section{Régime de vent}
+La caractérisation du vent de surface a été effectuée à l'aide du produit \textit{Global Ocean -- Level 4 Sea Surface Wind and Stress Fields} (\texttt{WIND\_GLO\_PHY\_L4\_MY\_012\_006}) du CMEMS, qui fournit des champs horaires de vent à une résolution spatiale de 0.25$^\circ$ et 0.125$^\circ$. Ce jeu de données combine les observations de diffusiomètres avec la réanalyse ERA5 du Centre européen pour les prévisions météorologiques à moyen terme (CEPMMT/ECMWF) afin de corriger les biais persistants des champs horaires de vent.
+
+La série temporelle de vitesse et de direction du vent sur l'ensemble de la période est présentée à la Figure~\ref{fig:viento_serie}. La Figure~\ref{fig:viento_rosas} montre les roses des vents annuelle et saisonnières, et le Tableau~\ref{tab:viento_dir} détaille la répartition en pourcentage par secteurs directionnels et classes de vitesse. À l'échelle annuelle, la direction dominante provient du secteur \textbf{\VAR{summary.directional.wind.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.wind.dominant_sector_deg | fmt(1)}$^\circ$), concentrant \VAR{summary.directional.wind.dominant_sector_pct | fmt(2)}\% des observations.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.viento_serie}}
+    \caption{Série temporelle de la vitesse et de la direction du vent.}
+    \label{fig:viento_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_rosas}}
+    \caption{Roses des vents annuelle et saisonnières.}
+    \label{fig:viento_rosas}
+\end{figure}
+
+\input{\VAR{tables.viento_direccional}}
+
+En régime moyen (Figure~\ref{fig:viento_dist}), la vitesse du vent présente une moyenne de \VAR{summary.distributions.wind.mean | fmt(2)}~m/s (écart-type de \VAR{summary.distributions.wind.std | fmt(2)}~m/s), une médiane de \VAR{summary.distributions.wind.percentiles['50.0'] | fmt(2)}~m/s, un 75\textsuperscript{e} percentile de \VAR{summary.distributions.wind.percentiles['75.0'] | fmt(2)}~m/s et un 99\textsuperscript{e} percentile de \VAR{summary.distributions.wind.percentiles['99.0'] | fmt(2)}~m/s. Parmi les lois candidates, le meilleur ajustement correspond à la loi \textbf{\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wind.best_fit.r2_pct | fmt(2)}\%$), représentée sur le papier probabiliste de la Figure~\ref{fig:viento_dist}c.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.viento_dist}}
+    \caption{Distribution de la vitesse du vent : (a) histogramme, (b) probabilité cumulée et (c) papier probabiliste de la loi la mieux ajustée (\VAR{summary.distributions.wind.best_fit.name | tr_dist | tex}).}
+    \label{fig:viento_dist}
+\end{figure}
+
+Pour l'analyse extrême POT-GPD, un seuil correspondant au 99.9\textsuperscript{e} percentile ($u = \VAR{summary.extremes_pot_gpd.wind.threshold | fmt(2)}$~m/s) a été appliqué, identifiant \VAR{summary.extremes_pot_gpd.wind.n_events} événements indépendants (Figure~\ref{fig:viento_pot}). Les vitesses extrêmes sont estimées à \VAR{summary.extremes_pot_gpd.wind.return_levels['50'].value | fmt(2)}~m/s pour une période de retour de 50~ans et à \VAR{summary.extremes_pot_gpd.wind.return_levels['100'].value | fmt(2)}~m/s pour 100~ans. Il convient de noter que les réanalyses atmosphériques tendent à sous-estimer les vents associés aux cyclones tropicaux, de sorte que ces estimations peuvent rester prudentes face aux ouragans intenses.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.viento_pot}}
+    \caption{Ajustement extrême POT-GPD et intervalles de confiance à 95\% pour la vitesse du vent.}
+    \label{fig:viento_pot}
+\end{figure}
+
+\clearpage
+\section{Régime de houle}
+La houle a été caractérisée au moyen de la réanalyse globale WAVERYS du CMEMS, qui fournit des séries trihoraires de hauteur significative ($H_s$), de période de pic ($T_p$) et de direction moyenne ($D_p$) sur une grille régulière de 0.2$^\circ$ depuis 1980 jusqu'à aujourd'hui. Ce produit est issu du modèle spectral de troisième génération MFWAM, intègre l'effet des courants océaniques de GLORYS12 et assimile les observations altimétriques de $H_s$ ainsi que les spectres directionnels radar SAR de Sentinel-1 à partir de 2017 (Law-Chune et al., 2021).
+
+La série temporelle de $H_s$, $T_p$ et $D_p$ au large de \textbf{\VAR{summary.metadata.site_name | tex}} est présentée à la Figure~\ref{fig:oleaje_serie}. Les roses de houle annuelle et saisonnières figurent à la Figure~\ref{fig:oleaje_rosas} et leurs fréquences directionnelles dans le Tableau~\ref{tab:oleaje_dir}. Sur le bilan annuel, la houle provient majoritairement du secteur \textbf{\VAR{summary.directional.wave.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.wave.dominant_sector_deg | fmt(1)}$^\circ$), regroupant \VAR{summary.directional.wave.dominant_sector_pct | fmt(2)}\% des enregistrements.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.oleaje_serie}}
+    \caption{Série temporelle de la hauteur significative ($H_s$), de la période de pic ($T_p$) et de la direction moyenne ($D_p$).}
+    \label{fig:oleaje_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_rosas}}
+    \caption{Roses de houle annuelle et saisonnières.}
+    \label{fig:oleaje_rosas}
+\end{figure}
+
+\input{\VAR{tables.oleaje_direccional}}
+
+Concernant le régime moyen de $H_s$ (Figure~\ref{fig:oleaje_dist}), la valeur moyenne est de \VAR{summary.distributions.wave.mean | fmt(2)}~m (médiane de \VAR{summary.distributions.wave.percentiles['50.0'] | fmt(2)}~m et 99\textsuperscript{e} percentile de \VAR{summary.distributions.wave.percentiles['99.0'] | fmt(2)}~m), en restant inférieure à \VAR{summary.distributions.wave.percentiles['75.0'] | fmt(2)}~m pendant 75\% du temps. La loi théorique la mieux ajustée est \textbf{\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}} ($R^2 = \VAR{summary.distributions.wave.best_fit.r2_pct | fmt(2)}\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.oleaje_dist}}
+    \caption{Distribution de $H_s$ : (a) histogramme, (b) probabilité cumulée et (c) papier probabiliste de la loi la mieux ajustée (\VAR{summary.distributions.wave.best_fit.name | tr_dist | tex}).}
+    \label{fig:oleaje_dist}
+\end{figure}
+
+La distribution conjointe de $H_s$ en fonction de $T_p$ est présentée à la Figure~\ref{fig:oleaje_hs_tp} et quantifiée dans le Tableau~\ref{tab:oleaje_hs_tp}. L'état de mer modal se situe autour de $H_s \approx \VAR{summary.wave_joint_hs_tp.mode_hs_m | fmt(2)}$~m et $T_p \approx \VAR{summary.wave_joint_hs_tp.mode_tp_s | fmt(1)}$~s, avec une fréquence d'occurrence de \VAR{summary.wave_joint_hs_tp.mode_pct | fmt(2)}\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{\VAR{figures.oleaje_hs_tp}}
+    \caption{Densité conjointe de $H_s$ en fonction de $T_p$ et courbe d'ajustement.}
+    \label{fig:oleaje_hs_tp}
+\end{figure}
+
+\input{\VAR{tables.oleaje_hs_tp}}
+
+En régime extrême POT-GPD (Figure~\ref{fig:oleaje_pot}), avec le 99.9\textsuperscript{e} percentile comme seuil ($H_{s99.9} = \VAR{summary.extremes_pot_gpd.wave.threshold | fmt(2)}$~m, \VAR{summary.extremes_pot_gpd.wave.n_events} événements indépendants), la hauteur significative atteint \VAR{summary.extremes_pot_gpd.wave.return_levels['50'].value | fmt(2)}~m pour une période de retour de 50~ans et \VAR{summary.extremes_pot_gpd.wave.return_levels['100'].value | fmt(2)}~m pour 100~ans.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.oleaje_pot}}
+    \caption{Ajustement extrême POT-GPD et intervalles de confiance à 95\% pour $H_s$.}
+    \label{fig:oleaje_pot}
+\end{figure}
+
+\clearpage
+\section{Régime des courants de surface}
+Les courants de surface ont été extraits de la réanalyse océanique globale GLORYS12V1 du CMEMS, qui couvre la période altimétrique depuis 1993 à une résolution horizontale de 1/12$^\circ$ (environ 8~km), sur 50 niveaux verticaux et en moyennes journalières. Le système repose sur la plateforme numérique NEMO, forcée en surface par les réanalyses atmosphériques de l'ECMWF, et assimile les observations altimétriques, la température de surface de la mer par satellite ainsi que les profils \textit{in situ} au moyen d'un filtre de Kalman d'ordre réduit complété par un schéma 3D-VAR (Lellouche et al., 2018). La couche de surface du modèle a été extraite pour cette étude.
+
+La Figure~\ref{fig:corriente_serie} montre la série temporelle de la vitesse et de la direction des courants de surface. Les roses annuelle et saisonnières sont présentées à la Figure~\ref{fig:corriente_rosas} et leurs fréquences directionnelles dans le Tableau~\ref{tab:corriente_dir}. Le flux se dirige principalement vers le secteur \textbf{\VAR{summary.directional.current.dominant_sector_name | tr_sector | tex}} (\VAR{summary.directional.current.dominant_sector_deg | fmt(1)}$^\circ$), concentrant \VAR{summary.directional.current.dominant_sector_pct | fmt(2)}\% des observations.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.corriente_serie}}
+    \caption{Série temporelle de la vitesse et de la direction des courants de surface.}
+    \label{fig:corriente_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_rosas}}
+    \caption{Roses des courants de surface annuelle et saisonnières.}
+    \label{fig:corriente_rosas}
+\end{figure}
+
+\input{\VAR{tables.corriente_direccional}}
+
+En régime moyen sur la période analysée (Figure~\ref{fig:corriente_dist}), les courants de surface présentent une vitesse moyenne de \VAR{summary.distributions.current.mean | fmt(2)}~m/s (médiane de \VAR{summary.distributions.current.percentiles['50.0'] | fmt(2)}~m/s et 99\textsuperscript{e} percentile de \VAR{summary.distributions.current.percentiles['99.0'] | fmt(2)}~m/s), demeurant inférieurs à \VAR{summary.distributions.current.percentiles['75.0'] | fmt(2)}~m/s pendant 75\% du temps.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.corriente_dist}}
+    \caption{Histogramme et fonction de probabilité cumulée de la vitesse du courant de surface.}
+    \label{fig:corriente_dist}
+\end{figure}
+
+Le régime extrême POT-GPD a été évalué avec un seuil correspondant au 99.5\textsuperscript{e} percentile ($u = \VAR{summary.extremes_pot_gpd.current.threshold | fmt(2)}$~m/s, \VAR{summary.extremes_pot_gpd.current.n_events} événements indépendants ; Figure~\ref{fig:corriente_pot}). Les vitesses estimées atteignent \VAR{summary.extremes_pot_gpd.current.return_levels['1'].value | fmt(2)}~m/s pour une période de retour de 1~an et \VAR{summary.extremes_pot_gpd.current.return_levels['100'].value | fmt(2)}~m/s pour 100~ans.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{\VAR{figures.corriente_pot}}
+    \caption{Ajustement extrême POT-GPD et intervalles de confiance à 95\% pour les courants de surface.}
+    \label{fig:corriente_pot}
+\end{figure}
+
+\clearpage
+\section{Niveau marin et tendance}
+L'analyse du niveau marin a été réalisée sur les anomalies journalières de hauteur de surface libre (\texttt{sla}) issues de l'altimétrie satellitaire DUACS, qui excluent la marée astronomique et représentent la variabilité subtidale, saisonnière et interannuelle (sans inclure la surcote horaire de tempête ni la surélévation due à la houle). Sur la période analysée (\VAR{summary.sea_level_trend.duration_years | fmt(1)}~ans), le niveau marin présente une amplitude robuste ($P_{99} - P_1$) de \VAR{summary.sea_level_trend.range_p99_p1_m | fmt(3)}~m, avec une anomalie maximale de \VAR{summary.sea_level_trend.max_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.max_date}) et minimale de \VAR{summary.sea_level_trend.min_val_m | fmt(3)}~m (\VAR{summary.sea_level_trend.min_date}).
+
+À l'aide du modèle harmonique désaisonnalisé avec correction des degrés de liberté effectifs pour l'autocorrélation ($r_1 = \VAR{summary.sea_level_trend.r1_autocorr | fmt(2)}$, $N_{\text{eff}} = \VAR{summary.sea_level_trend.n_eff | fmt(1)}$~mois), on estime un taux linéaire de \textbf{\VAR{summary.sea_level_trend.trend_mm_yr | fmt(2)} $\pm$ \VAR{summary.sea_level_trend.trend_ci95_mm_yr | fmt(2)}~mm/an} (IC 95\%, \BLOCK{if summary.sea_level_trend.is_significant}statistiquement significative avec $p < 0.05$\BLOCK{else}non statistiquement significative avec $p = \VAR{summary.sea_level_trend.p_value | fmt(3)}$\BLOCK{endif}), illustré à la Figure~\ref{fig:nivel_mar_serie}. À titre de vérification robuste face aux valeurs atypiques, l'estimateur non paramétrique de Theil--Sen sur les moyennes mensuelles désaisonnalisées donne \VAR{summary.sea_level_trend.theil_sen_mm_yr | fmt(2)}~mm/an (IC 95\% : [\VAR{summary.sea_level_trend.theil_sen_ci95_low_mm_yr | fmt(2)}, \VAR{summary.sea_level_trend.theil_sen_ci95_high_mm_yr | fmt(2)}]~mm/an).
+\BLOCK{if not summary.sea_level_trend.is_long_term}
+\textit{Note méthodologique :} La période analysée étant inférieure à 20~ans, la pente estimée reflète principalement la variabilité climatique interannuelle de la fenêtre considérée et ne doit pas être interprétée comme une tendance séculaire à long terme.
+\BLOCK{endif}
+
+La décomposition de variance indique que la tendance linéaire explique \VAR{summary.sea_level_trend.variance_pct.trend | fmt(1)}\% de la variabilité totale, le cycle saisonnier \VAR{summary.sea_level_trend.variance_pct.seasonal | fmt(1)}\% et les fluctuations résiduelles de méso-échelle \VAR{summary.sea_level_trend.variance_pct.residual | fmt(1)}\%. Au cours du cycle saisonnier mensuel (Figure~\ref{fig:nivel_mar_estacional}, amplitude moyenne de \VAR{summary.sea_level_trend.seasonal_amplitude_m | fmt(3)}~m), les niveaux moyens les plus élevés surviennent en \textbf{\VAR{summary.sea_level_trend.peak_month_name | tr_month}} et les plus bas en \textbf{\VAR{summary.sea_level_trend.trough_month_name | tr_month}}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{\VAR{figures.nivel_mar_serie}}
+    \caption{Série temporelle journalière d'anomalie du niveau marin (SLA), moyenne mobile sur 12 mois et tendance linéaire désaisonnalisée.}
+    \label{fig:nivel_mar_serie}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\VAR{figures.nivel_mar_estacional}}
+    \caption{Cycle saisonnier mensuel du niveau marin (moyenne, écart interquartile $P_{25}$--$P_{75}$, enveloppe $P_5$--$P_{95}$ et ajustement harmonique annuel/semi-annuel).}
+    \label{fig:nivel_mar_estacional}
+\end{figure}
+
+\section{Synthèse consolidée des valeurs extrêmes}
+Le Tableau~\ref{tab:periodos_retorno} résume les niveaux extrêmes estimés par la méthode POT-GPD pour le vent, la houle et les courants de surface aux différentes périodes de retour évaluées.
+
+\input{\VAR{tables.periodos_retorno}}
