@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS generated_reports (
     summary_path TEXT,
     tex_path TEXT,
     pdf_path TEXT,
+    docx_path TEXT,
     excel_path TEXT,
     created_at_utc TEXT NOT NULL,
     updated_at_utc TEXT NOT NULL,
@@ -46,10 +47,15 @@ def _connect(db_path: str | Path = DEFAULT_REGISTRY_DB) -> sqlite3.Connection:
 
 
 def init_registry_db(db_path: str | Path = DEFAULT_REGISTRY_DB) -> Path:
-    """Crea la base de datos SQLite y la tabla de registro si no existen."""
+    """Crea la base de datos SQLite y aplica migraciones no destructivas si es necesario."""
     p = Path(db_path)
     with _connect(p) as conn:
         conn.executescript(SCHEMA_SQL)
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(generated_reports);").fetchall()
+        }
+        if "docx_path" not in existing_cols:
+            conn.execute("ALTER TABLE generated_reports ADD COLUMN docx_path TEXT;")
         conn.commit()
     return p
 
@@ -74,6 +80,7 @@ def upsert_report_record(
     summary_path: str | Path | None = None,
     tex_path: str | Path | None = None,
     pdf_path: str | Path | None = None,
+    docx_path: str | Path | None = None,
     excel_path: str | Path | None = None,
     extra: dict[str, Any] | None = None,
     db_path: str | Path = DEFAULT_REGISTRY_DB,
@@ -87,10 +94,10 @@ def upsert_report_record(
     INSERT INTO generated_reports (
         report_id, site_name, site_slug, lang,
         target_lat, target_lon, start_date, end_date,
-        engine_version, summary_path, tex_path, pdf_path, excel_path,
+        engine_version, summary_path, tex_path, pdf_path, docx_path, excel_path,
         created_at_utc, updated_at_utc, extra_json
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(report_id) DO UPDATE SET
         site_name = excluded.site_name,
         site_slug = excluded.site_slug,
@@ -103,6 +110,7 @@ def upsert_report_record(
         summary_path = COALESCE(excluded.summary_path, generated_reports.summary_path),
         tex_path = COALESCE(excluded.tex_path, generated_reports.tex_path),
         pdf_path = COALESCE(excluded.pdf_path, generated_reports.pdf_path),
+        docx_path = COALESCE(excluded.docx_path, generated_reports.docx_path),
         excel_path = COALESCE(excluded.excel_path, generated_reports.excel_path),
         updated_at_utc = excluded.updated_at_utc,
         extra_json = COALESCE(excluded.extra_json, generated_reports.extra_json);
@@ -121,6 +129,7 @@ def upsert_report_record(
         _norm_path(summary_path),
         _norm_path(tex_path),
         _norm_path(pdf_path),
+        _norm_path(docx_path),
         _norm_path(excel_path),
         now_iso,
         now_iso,

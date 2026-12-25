@@ -21,7 +21,7 @@ vars:
   wave_tp_math: '$T_p$ (s)'
   wave_dp: "Mean Wave Direction Dp (°)"
   wave_dp_math: '$D_p$ (°)'
-  current_speed: "Surface Current Speed (m/s)"
+  current_speed: "Current Speed (m/s)"
   current_dir: "Current Direction (°)"
   sea_level_sla: "Sea Level Anomaly SLA (m)"
 cols:

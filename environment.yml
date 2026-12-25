@@ -21,3 +21,4 @@ dependencies:
   - pip:
       - copernicusmarine
       - windrose
+      - python-docx>=1.1

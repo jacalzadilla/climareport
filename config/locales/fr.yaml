@@ -13,7 +13,7 @@ months_abbr: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep"
 months_initial: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
 seasons: ["Déc-Fév", "Mar-Mai", "Juin-Août", "Sep-Nov"]
 vars:
-  wind_speed: "Vitesse du vent à 10 m (m/s)"
+  wind_speed: "Vitesse (m/s)"
   wind_dir: "Direction du vent (°)"
   wave_hs: "Hauteur significative Hs (m)"
   wave_hs_math: '$H_s$ (m)'
@@ -21,7 +21,7 @@ vars:
   wave_tp_math: '$T_p$ (s)'
   wave_dp: "Direction moyenne Dp (°)"
   wave_dp_math: '$D_p$ (°)'
-  current_speed: "Vitesse du courant de surface (m/s)"
+  current_speed: "Vitesse (m/s)"
   current_dir: "Direction du courant (°)"
   sea_level_sla: "Anomalie du niveau marin SLA (m)"
 cols:

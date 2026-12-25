@@ -38,6 +38,7 @@ from climareport.plotting.timeseries import (
     plot_sea_level_series,
 )
 from climareport.reporting.builder import build_latex_report
+from climareport.reporting.docx_builder import build_docx_report
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +84,7 @@ def run_site_pipeline(
     map_basemap: str | None = None,
     lang: str = "es",
     compile_pdf: bool = True,
+    export_docx: bool = False,
 ) -> dict[str, Path]:
     """Ejecuta el flujo completo para un sitio en uno o varios idiomas (es, en, fr, all)."""
     languages = resolve_languages(lang)
@@ -339,6 +341,13 @@ def run_site_pipeline(
             lang=lang_code,
             config_dir=config_dir,
         )
+        if export_docx:
+            logger.info("=== [6/6] [%s] Generando informe editable en Word (.docx) ===", lang_code.upper())
+            build_docx_report(
+                summary_path,
+                lang=lang_code,
+                config_dir=config_dir,
+            )
         summaries[lang_code] = summary_path
 
     logger.info("Proceso finalizado para idiomas: %s", ", ".join(summaries.keys()))
@@ -373,6 +382,7 @@ def _parse_args() -> argparse.Namespace:
         help="Sobrescribe el mapa base de settings.yaml.",
     )
     parser.add_argument("--no-pdf", action="store_true", help="Genera el .tex sin ejecutar pdflatex.")
+    parser.add_argument("--docx", action="store_true", help="Exporta también el informe editable en Microsoft Word (.docx).")
     return parser.parse_args()
 
 
@@ -389,4 +399,5 @@ if __name__ == "__main__":
         map_basemap=args.map,
         lang=args.lang,
         compile_pdf=not args.no_pdf,
+        export_docx=args.docx,
     )
