@@ -114,6 +114,7 @@ python -m climareport.main \
 | `--map` | *(settings.yaml)* | Mapa base: `gshhs`, `natural_earth`, `osm`, `maptiler_satellite`, `mapbox_satellite`, `sentinel2`. |
 | `--overwrite` | `False` | Fuerza re-descarga desde CMEMS ignorando el caché local. |
 | `--no-pdf` | `False` | Genera artefactos y `.tex` sin invocar `pdflatex`. |
+| `--docx` | `False` | Genera artefactos y `.docx` . |
 
 ### Recompilación rápida del PDF (sin recalcular)
 
