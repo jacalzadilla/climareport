@@ -15,3 +15,5 @@ outputs/
 *.nc
 
 data/reports_registry.sqlite*
+
+data/cache/
